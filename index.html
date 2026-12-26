@@ -1,0 +1,405 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Ouyang AI Agent Loop · 使用场景与实操方法交互手册</title>
+<style>
+  :root {
+    --bg: #0b0e14;
+    --surface: #121722;
+    --surface-2: #192030;
+    --border: #263044;
+    --text: #e8eef7;
+    --muted: #94a3b8;
+    --primary: #38bdf8;
+    --accent: #34d399;
+    --warn: #fbbf24;
+    --rose: #fb7185;
+    --radius: 14px;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+    line-height: 1.65;
+  }
+  .layout { display: grid; grid-template-columns: 260px 1fr; min-height: 100vh; }
+  aside {
+    position: sticky; top: 0; height: 100vh; overflow-y: auto;
+    background: var(--surface); border-right: 1px solid var(--border);
+    padding: 24px 18px;
+  }
+  .brand { font-size: 16px; font-weight: 700; color: var(--primary); margin-bottom: 4px; }
+  .brand-sub { font-size: 12px; color: var(--muted); margin-bottom: 22px; }
+  nav a {
+    display: block; padding: 9px 12px; border-radius: 9px;
+    color: var(--muted); text-decoration: none; font-size: 13.5px; margin-bottom: 4px;
+    transition: all .15s;
+  }
+  nav a:hover, nav a.active { background: var(--surface-2); color: var(--text); }
+  .nav-group { font-size: 11px; text-transform: uppercase; letter-spacing: .08em; color: #64748b; margin: 16px 0 8px 12px; }
+
+  main { padding: 36px 48px 80px; max-width: 1160px; }
+  .hero {
+    background: linear-gradient(135deg, rgba(56,189,248,.13), rgba(52,211,153,.09));
+    border: 1px solid var(--border); border-radius: 18px; padding: 30px 32px; margin-bottom: 32px;
+  }
+  .hero h1 { margin: 0 0 10px; font-size: 28px; letter-spacing: -0.02em; }
+  .hero p { margin: 0 0 18px; color: var(--muted); font-size: 15px; }
+  .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
+  .stat { background: rgba(11,14,20,.65); border: 1px solid var(--border); border-radius: 12px; padding: 14px 16px; }
+  .stat .num { font-size: 22px; font-weight: 700; color: var(--accent); }
+  .stat .lbl { font-size: 12px; color: var(--muted); margin-top: 2px; }
+
+  section { margin-bottom: 44px; }
+  h2 { font-size: 21px; margin: 0 0 16px; padding-bottom: 10px; border-bottom: 1px solid var(--border); display: flex; align-items: center; gap: 10px; }
+  .badge { font-size: 11px; padding: 3px 9px; border-radius: 999px; background: rgba(56,189,248,.15); color: var(--primary); font-weight: 600; }
+  .badge.green { background: rgba(52,211,153,.15); color: var(--accent); }
+  .badge.warn { background: rgba(251,191,36,.15); color: var(--warn); }
+
+  .loop-flow {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-bottom: 16px;
+  }
+  .loop-node {
+    background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 16px;
+    position: relative;
+  }
+  .loop-node h3 { margin: 0 0 6px; font-size: 15px; color: var(--primary); }
+  .loop-node p { margin: 0 0 10px; font-size: 13px; color: var(--muted); }
+  .loop-node .io { font-size: 12px; color: #cbd5e1; background: var(--surface-2); padding: 8px 10px; border-radius: 8px; }
+
+  .tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+  .tab-btn {
+    background: var(--surface); color: var(--muted); border: 1px solid var(--border);
+    padding: 8px 14px; border-radius: 999px; cursor: pointer; font-size: 13px; transition: .15s;
+  }
+  .tab-btn.active, .tab-btn:hover { background: var(--primary); color: #06131c; border-color: var(--primary); font-weight: 600; }
+
+  .card-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(460px, 1fr)); gap: 16px; }
+  .card {
+    background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+    padding: 20px; display: flex; flex-direction: column; gap: 10px;
+  }
+  .card-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
+  .card h3 { margin: 0; font-size: 16px; }
+  .card p { margin: 0; font-size: 13.5px; color: var(--muted); }
+  .code-box {
+    position: relative; background: #090c12; border: 1px solid #222c3f; border-radius: 10px;
+    padding: 12px 72px 12px 14px; font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+    font-size: 12.5px; color: #dbeafe; white-space: pre-wrap; word-break: break-all;
+  }
+  .copy-btn {
+    position: absolute; top: 8px; right: 8px;
+    background: var(--surface-2); color: var(--text); border: 1px solid var(--border);
+    border-radius: 6px; padding: 4px 10px; font-size: 11.5px; cursor: pointer;
+  }
+  .copy-btn:hover { border-color: var(--primary); color: var(--primary); }
+
+  .recipe-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; }
+  .recipe { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 18px 20px; }
+  .recipe h3 { margin: 0 0 8px; font-size: 15.5px; color: var(--accent); }
+  .recipe .chain { font-size: 13px; background: var(--surface-2); padding: 10px 12px; border-radius: 8px; margin: 8px 0; color: #e2e8f0; }
+
+  .search-bar {
+    width: 100%; padding: 11px 16px; border-radius: 10px; background: var(--surface);
+    border: 1px solid var(--border); color: var(--text); font-size: 14px; margin-bottom: 14px;
+  }
+  table { width: 100%; border-collapse: collapse; background: var(--surface); border-radius: 12px; overflow: hidden; border: 1px solid var(--border); }
+  th, td { padding: 11px 14px; text-align: left; border-bottom: 1px solid var(--border); font-size: 13px; vertical-align: top; }
+  th { background: var(--surface-2); color: #cbd5e1; font-weight: 600; }
+  td a { color: var(--primary); text-decoration: none; word-break: break-all; }
+  td a:hover { text-decoration: underline; }
+
+  .callout {
+    background: rgba(251,113,133,.08); border-left: 3px solid var(--rose);
+    padding: 14px 18px; border-radius: 0 10px 10px 0; margin-bottom: 12px; font-size: 13.5px;
+  }
+  .callout b { color: var(--rose); }
+
+  @media (max-width: 960px) {
+    .layout { grid-template-columns: 1fr; }
+    aside { position: static; height: auto; border-right: none; border-bottom: 1px solid var(--border); }
+    main { padding: 24px 18px; }
+    .stats, .loop-flow, .recipe-grid, .card-grid { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+<div class="layout">
+  <aside>
+    <div class="brand">Ouyang AI Agent Loop</div>
+    <div class="brand-sub">模块化影视工作流 · 使用手册 v1.0</div>
+    <nav>
+      <div class="nav-group">快速导航</div>
+      <a href="#overview">全景总览与架构</a>
+      <a href="#install">3 分钟安装部署</a>
+      <a href="#scenarios">8 大使用场景与一键话术</a>
+      <a href="#recipes">4 套组合工作流配方</a>
+      <a href="#scripts">5 个 Python 自动化脚本</a>
+      <a href="#pitfalls">高频避坑红线</a>
+      <a href="#sources">全量工具与 GitHub 出处检索</a>
+    </nav>
+  </aside>
+
+  <main>
+    <div class="hero" id="overview">
+      <h1>Ouyang AI Agent Loop 使用场景与实操手册</h1>
+      <p>源自微信群 <b>【Work-Fisher】充电群四群</b>（已同步至 <code>2026/12/25 12:20</code> 共 <b>6,409</b> 条原始发言，含「3+1 Skill 分层架构」与「影史对标迁移五步法」最新迭代）→ 封装为 <b>6 套可即插即用的模块化 Skills + 5 个 Python 自动化脚本</b>。</p>
+      <div class="stats">
+        <div class="stat"><div class="num">6,409 条</div><div class="lbl">截至 12/25 12:20 全量增量同步</div></div>
+        <div class="stat"><div class="num">3 + 1 架构</div><div class="lbl">教科书/术语短例/按需库 + 独立导演风格页</div></div>
+        <div class="stat"><div class="num">5 个脚本</div><div class="lbl">初始化 / 打标台 / 四宫格 / 律表 / 索引</div></div>
+        <div class="stat"><div class="num">48 项出处</div><div class="lbl">官方 GitHub / 文档 / 社区原址核验</div></div>
+      </div>
+    </div>
+
+    <section id="install">
+      <h2>一、3 分钟安装与环境准备 <span class="badge green">开箱即用</span></h2>
+      <p style="color:var(--muted);font-size:14px;">解压整合包 <code>Ouyang_AI_Agent_Loop_完整整合包_v1.0.zip</code> 后，运行根目录安装脚本即可自动部署到 <code>~/.agents/skills/</code>（Antigravity / Claude Code / Codex 通用）：</p>
+      <div class="code-box">powershell -ExecutionPolicy Bypass -File .\install_skills.ps1<button class="copy-btn" onclick="copyCode(this)">复制</button></div>
+      <p style="color:var(--muted);font-size:13.5px;margin-top:12px;">如需运行图片四宫格与视频抽帧律表脚本，确保安装 Pillow 与 FFmpeg：</p>
+      <div class="code-box">pip install pillow<button class="copy-btn" onclick="copyCode(this)">复制</button></div>
+    </section>
+
+    <section id="architecture">
+      <h2>二、6 大模块化 Agent Loop 拓扑 <span class="badge">可自由组合</span></h2>
+      <div class="loop-flow">
+        <div class="loop-node">
+          <h3>Router · 总控路由</h3>
+          <p><code>ouyang-ai-film-router</code><br/>初始化项目 Git、AGENTS.md、独立审美页并路由各模块。</p>
+          <div class="io"><b>输出：</b>标准项目目录 + 三档代理协同（子代理/btw/swarm）</div>
+        </div>
+        <div class="loop-node">
+          <h3>M1 · 外部拉片反惯性库</h3>
+          <p><code>ouyang-taste-radar</code><br/>只抓带提示词样片与评论区种子，生成本地 HTML 打标台。</p>
+          <div class="io"><b>输出：</b>更新 <code>aesthetic-preferences.md</code> & <code>story-seeds.md</code></div>
+        </div>
+        <div class="loop-node">
+          <h3>M2 · 风格板与空间预演</h3>
+          <p><code>ouyang-styleboard-previs</code><br/>Pinterest 15图建 MJ <code>--p</code> 板、色块洗图、单图四宫格与 Three.js 调度。</p>
+          <div class="io"><b>输出：</b><code>--p</code> 码 + 1920×1080 四宫格首帧 + 俯视调度图</div>
+        </div>
+        <div class="loop-node">
+          <h3>M3 · 故事流导演与 4s 试拍</h3>
+          <p><code>ouyang-story-director</code><br/>“道法器”+四段松紧故事流+帧级声画统筹，先跑 4 秒最难片段止损。</p>
+          <div class="io"><b>门禁：</b>4s 试拍对位通过 → 放行 45s 正片直出</div>
+        </div>
+        <div class="loop-node">
+          <h3>M4 & M5 · 律表精修与代码成片</h3>
+          <p><code>ouyang-frame-qa-surgeon</code><br/>1fps 粗检图 / 12fps 动画律表 + <code>/grill-me</code> + 外科手术局部改词。</p>
+          <div class="io"><b>输出：</b><code>asset-index.json</code> 顶层索引 + HyperFrames/ChatCut 成片</div>
+        </div>
+        <div class="loop-node">
+          <h3>M6 · Skill 自进化元闭环</h3>
+          <p><code>ouyang-skill-evolver</code><br/>AB 双会话物理隔离（对话 ID + <code>/learn</code>）与反屎山 5 项体检。</p>
+          <div class="io"><b>门禁：</b>无记忆干净子代理 One-Shot 盲测通过</div>
+        </div>
+      </div>
+    </section>
+
+    <section id="scenarios">
+      <h2>三、8 大高频使用场景与一键唤起话术 <span class="badge green">点按筛选</span></h2>
+      <div class="tabs" id="scenarioTabs">
+        <button class="tab-btn active" onclick="filterScenarios('all', this)">全部场景 (8)</button>
+        <button class="tab-btn" onclick="filterScenarios('prep', this)">立项与破惯性</button>
+        <button class="tab-btn" onclick="filterScenarios('asset', this)">画风与资产</button>
+        <button class="tab-btn" onclick="filterScenarios('video', this)">写词与试拍</button>
+        <button class="tab-btn" onclick="filterScenarios('qa', this)">质检与成片</button>
+        <button class="tab-btn" onclick="filterScenarios('meta', this)">Skill 进化</button>
+      </div>
+      <div class="card-grid" id="scenarioGrid"></div>
+    </section>
+
+    <section id="recipes">
+      <h2>四、4 套端到端组合工作流配方</h2>
+      <div class="recipe-grid">
+        <div class="recipe">
+          <h3>配方 A · 单人极速爆款短片 MVP</h3>
+          <div class="chain">M1（评论区抓猎奇故事） → M3（4s 试拍 → Kling 4.5 45s 故事直出） → M4（1fps 拼图自检 + 外科手术微调）</div>
+          <p style="font-size:13px;color:var(--muted);margin:0;">适合小红书/抖音起号测流量，只赌第一集验证网感，跳过重资产三视图与复杂后期。</p>
+        </div>
+        <div class="recipe">
+          <h3>配方 B · 院线级 2D 连续番剧 / 打斗大片</h3>
+          <div class="chain">Router 初始化 → M2（MJ 15图 --p 风格板 + 四宫格资产） → M3（一拍一/冲击帧/撮影接尾帧续写） → M4/M5（12fps 律表 + ChatCut/剪映 MCP 成片）</div>
+          <p style="font-size:13px;color:var(--muted);margin:0;">适合高预算质感打戏、多集连贯漫剧与商业短片交付。</p>
+        </div>
+        <div class="recipe">
+          <h3>配方 C · 零抽卡纯代码科普 / MG 动效流水线</h3>
+          <div class="chain">M1（自动抓热榜选题） → M5（Remotion / HyperFrames 代码+SVG + Python 音效 + TTS → 网页区块预览微调）</div>
+          <p style="font-size:13px;color:var(--muted);margin:0;">完全不依赖视频模型抽卡，适合知识科普、SaaS 宣传与数据动效。</p>
+        </div>
+        <div class="recipe">
+          <h3>配方 D · 周级自进化个人导演工作台</h3>
+          <div class="chain">跑通 3~5 条作品 → M6（复制会话 A 的 ID 到干净会话 B 跑 /learn） → 更新偏好页/精简步骤 → 干净子代理 One-Shot 盲测</div>
+          <p style="font-size:13px;color:var(--muted);margin:0;">彻底解决“神一下鬼一下”与长对话上下文腐烂问题。</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="scripts">
+      <h2>五、5 个内置 Python 自动化脚本命令行速查</h2>
+      <div class="card-grid">
+        <div class="card">
+          <h3>1. 初始化影视项目工作台</h3>
+          <p>自动创建 Git、AGENTS.md、独立审美偏好页、脑洞库与顶层素材索引。</p>
+          <div class="code-box">python init_film_workspace.py --dir "D:\MyFilm\Demo01" --title "天穹炽翼"<button class="copy-btn" onclick="copyCode(this)">复制</button></div>
+        </div>
+        <div class="card">
+          <h3>2. 生成本地交互式拉片打标网页</h3>
+          <p>输入采集到的带提示词样本 JSON，生成零服务端依赖的可交互打标 HTML。</p>
+          <div class="code-box">python build_taste_board_html.py --input samples.json --output taste_board.html<button class="copy-btn" onclick="copyCode(this)">复制</button></div>
+        </div>
+        <div class="card">
+          <h3>3. 单图四宫格多资产首帧打包</h3>
+          <p>将三视图、场景、道具、特效拼入 1920×1080 单张首帧，破解单图模型限制。</p>
+          <div class="code-box">python pack_quad_asset_sheet.py --tl char.png --tr scene.png --bl prop.png --br fx.png --out quad_first_frame.png<button class="copy-btn" onclick="copyCode(this)">复制</button></div>
+        </div>
+        <div class="card">
+          <h3>4. 视频 1fps 总览 & 12fps 动画律表抽帧</h3>
+          <p>单张 1fps 拼图仅耗 ~1000 Token 即可自检全片；12fps 精准排查高速打斗崩坏帧。</p>
+          <div class="code-box">python build_frame_grid.py --video sample.mp4 --fps 1 --cols 5 --out qa_1fps.jpg
+python build_frame_grid.py --video sample.mp4 --fps 12 --start 8.0 --duration 2.5 --cols 6 --out qa_12fps.jpg<button class="copy-btn" onclick="copyCode(this)">复制</button></div>
+        </div>
+        <div class="card">
+          <h3>5. 顶层素材索引登记与跨项目检索</h3>
+          <p>已读素材必留档，后续剪辑与复刻秒级命中，告别翻文件夹找素材。</p>
+          <div class="code-box">python update_asset_index.py --index asset-index.json --file "renders/shot01.mp4" --tags "打斗,冲击帧" --summary "9.2s黑白冲击帧"
+python update_asset_index.py --index asset-index.json --search "冲击帧"<button class="copy-btn" onclick="copyCode(this)">复制</button></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="pitfalls">
+      <h2>六、实证高频避坑红线 <span class="badge warn">必看</span></h2>
+      <div class="callout"><b>红线 1 · 禁止在即梦网页调 Wan 3.0：</b>即梦会强改你的提示词导致退化为廉价 2D 番；跑 Wan 3.0 务必使用<b>阿里云百炼 CLI 并关闭提示词自动优化</b>。</div>
+      <div class="callout"><b>红线 2 · 禁止让 GPT-6.3 Astra 直接精简打戏提示词：</b>Astra 写 Skill 极精炼，但写打斗提示词会自作聪明删减核心动作，且默认高频塞“大海与巨鲸”；写视频故事主力首选 <b>Gemini Neon / Carbon</b>（显式指定场景防默认“雨夜”）。</div>
+      <div class="callout"><b>红线 3 · 禁止在长工作会话 A 中原地修改 Skill：</b>必须复制对话 ID 到干净会话 B 跑 <code>/learn</code>，通用流程与个人审美偏好页解耦，且通过<b>无记忆干净子代理 One-Shot 盲测</b>后才合入。</div>
+      <div class="callout"><b>红线 4 · 禁止把负面禁令堆满提示词：</b>删掉大部分“不要 xxx / 禁止 xxx”防止大象效应，改用正向画面与物理结果引导（仅保留“无字幕、无水印”）。</div>
+      <div class="callout"><b>红线 5 · 落实「3 + 1」分层且 AI 进场必先读独立导演风格页（12/25 最新定型）：</b>普通创意 Skill 敌不过模型惯性，真正有效的是塞入硬核教科书内容（L1 通用流程+无创意教科书 / L2 专业术语+展开+短例 / L3 具体资料库默认不主动让 AI 翻读），并将个人“导演风格”审美文档完全独立出来维护，AI 进场第一步先读它。</div>
+    </section>
+
+    <section id="sources">
+      <h2>七、全量核心工具与 GitHub 原始出处速查 <span class="badge">可实时搜索</span></h2>
+      <input class="search-bar" id="srcSearch" type="text" placeholder="输入关键词搜索工具、模型、GitHub 仓库或模块（如 remotion / monid / grill / kling / sub2api）..." oninput="renderSources()" />
+      <table>
+        <thead>
+          <tr><th style="width:120px;">所属模块</th><th style="width:220px;">工具 / 资源名称</th><th>原始链接出处</th><th style="width:260px;">核心用途与依据</th></tr>
+        </thead>
+        <tbody id="srcBody"></tbody>
+      </table>
+    </section>
+  </main>
+</div>
+
+<script>
+const SCENARIOS = [
+  { cat:"prep", badge:"Router", title:"场景 1 · 从零初始化一部 AI 短片/漫剧项目",
+    desc:"自动建好 Git、AGENTS.md（内嵌“遇事不决学名作”与“科班术语随堂标注”）、独立审美页与素材索引。",
+    cmd:"调用 ouyang-ai-film-router，在 D:\\MyFilm\\Demo01 初始化一个东方暗黑神话短片项目，生成标准目录、AGENTS.md 和独立审美偏好页。" },
+  { cat:"prep", badge:"M1 · Taste Radar", title:"场景 2 · 打破大模型创意惯性（影史对标迁移五步法）",
+    desc:"拉片引入外部变量 → 聊完创意追问「影史上有没有类似形式的片」→ 人工看参考选形式 → 迁移套入自身创意 → 注入独立导演风格文档。",
+    cmd:"调用 ouyang-taste-radar，结合外部拉片打标台与我刚聊的创意，先帮我找影史上类似表现形式的经典参考片；我确认形式后，再把它迁移到我们的创意里，并先读取我的独立导演风格文档 aesthetic-preferences.md。" },
+  { cat:"asset", badge:"M2 · Styleboard", title:"场景 3 · 快速建立 Midjourney 专属 --p 风格板",
+    desc:"借 Pinterest 高赞图筛 ~15 张建主板（细节不够再挂特写副板）；定板后删掉冗余画风词防冲突，必要时用 Image 2.6 抽色块洗图。",
+    cmd:"调用 ouyang-styleboard-previs，根据这 2 张参考图去 Pinterest 搜 50 张高赞同类图做选图页，帮我精选 15 张建 MJ --p 主板，并给出精简后的主体生图提示词。" },
+  { cat:"asset", badge:"M2 · Previs", title:"场景 4 · 单图四宫格资产打包 & Three.js 空间调度",
+    desc:"针对仅支持单首帧的视频模型，拼入“三视图+场景+道具+配角”；多人复杂站位先用 Three.js 代码算俯视调度图锁死透视。",
+    cmd:"调用 ouyang-styleboard-previs，运行 pack_quad_asset_sheet.py 把这四张图拼成 16:9 四宫格首帧；并帮我写一个 Three.js 单页俯视调度图确认四人站位。" },
+  { cat:"video", badge:"M3 · Director", title:"场景 5 · 写 45 秒松紧高密度故事流提示词 + 4s 试拍",
+    desc:"读取独立审美页与 6 篇 SOTA 标杆范本，按“概要+守恒锚点+帧级声画统筹+松紧故事”成稿，并强制输出 4 秒最难片段低成本试拍切片。",
+    cmd:"调用 ouyang-story-director，读取 aesthetic-preferences.md，写一段 45 秒 2D 剧场版双人超能打斗提示词（含一拍一/黑白冲击帧/后期撮影与帧级停乐炸乐），并单独抽出最难的 4 秒给我做 480P 试拍。" },
+  { cat:"qa", badge:"M4 · Frame QA", title:"场景 6 · 抽帧律表视觉自检 + 外科手术局部修改",
+    desc:"1fps 拼单图 ~1000 Token 粗检全片，12fps 拼动画律表精查打戏；用 /grill-me 对齐需求后仅做外科手术局部改词，严禁全文重写。",
+    cmd:"调用 ouyang-frame-qa-surgeon，对 preview.mp4 生成 1fps 全片总览图和 8s~10.5s 的 12fps 动画律表自检；然后开启 /grill-me 对齐修改点，严格执行外科手术式局部修改提示词。" },
+  { cat:"qa", badge:"M5 · Code Post", title:"场景 7 · 顶层素材索引归档与零手动代码成片",
+    desc:"通过质检的片段全部写入 asset-index.json，随后联动 HyperFrames / Remotion 动效或 ChatCut / 剪映 / 达芬奇 MCP 自动剪辑出片。",
+    cmd:"调用 ouyang-frame-qa-surgeon，将这批通过质检的视频登记到 asset-index.json，并按 HyperFrames / ChatCut MCP 流程自动编排时间线、配乐与字幕出片。" },
+  { cat:"meta", badge:"M6 · Evolver", title:"场景 8 · AB 双会话 /learn 沉淀与干净子代理盲测",
+    desc:"工作会话 A 踩坑后绝不原地改规则；复制对话 ID 到新开的干净会话 B 跑 /learn 精简重构，再派零上下文子代理 One-Shot 验收。",
+    cmd:"调用 ouyang-skill-evolver，读取工作会话 ID <粘贴会话A的ID> 执行 /learn 复盘，按 5 项反屎山清单更新 Skill 或审美偏好页，最后派干净子代理做一次 One-Shot 回归盲测。" }
+];
+
+const SOURCES = [
+  { mod:"M4 / M6", name:"Matt Pocock Skills (grill-me / to-spec / to-tickets / writing-for-agents)", url:"https://github.com/mattpocock/skills", note:"需求对齐、四步软件工程链与 Agent 文档撰写规范" },
+  { mod:"M4 / M6", name:"Answer Me With HTML", url:"https://github.com/QingYunA/answer-me-with-html", note:"极低 Token 生成可交互 HTML 审阅与对齐页面" },
+  { mod:"M3 / M6", name:"Screenwriting Skills", url:"https://github.com/jtydhr88/screenwriting-skills", note:"三层渐进式编剧 Skill 架构典范（教科书→展开→参考）" },
+  { mod:"M6", name:"Skills.sh 目录", url:"https://www.skills.sh/", note:"开源 Agent Skills 检索与安装目录" },
+  { mod:"M6", name:"Oh-My-OpenAgent", url:"https://github.com/code-yeongyu/oh-my-openagent", note:"开源多智能体协同编排框架" },
+  { mod:"M0 / M6", name:"T3 Code", url:"https://github.com/pingdotgg/t3code", note:"统一调度 Claude Code / Codex 的跨端控制面" },
+  { mod:"M1 / M2", name:"Monid API 网关 & Skills", url:"https://github.com/monid-ai/monid", note:"全网大站 API 统一入口，批量拉 Pinterest 图与社媒样片" },
+  { mod:"M1 / M2", name:"ego-lite 共享浏览器", url:"https://lite.ego.app/", note:"复用个人登录态，自动搜 MJ --p 值与操作网页端" },
+  { mod:"M1", name:"yt-dlp 下载器", url:"https://github.com/yt-dlp/yt-dlp", note:"命令行批量拉取全网样片视频落盘分析" },
+  { mod:"M1", name:"SmartSearch", url:"https://github.com/konbakuyomu/smartsearch", note:"批量检索下载候选参考，AI 初筛后人工终选" },
+  { mod:"M1 / M3", name:"Sakugabooru 作画库", url:"https://www.sakugabooru.com/", note:"按作画标签精准检索日本原画、打击感与冲击帧片段" },
+  { mod:"M1 / M3", name:"Tingxing.ai 实战提示词库", url:"https://tingxing.ai/prompts", note:"欧阳自建拉片成品高密度提示词与节奏曲线网站" },
+  { mod:"M1 / M6", name:"飞书官方 CLI", url:"https://www.feishu.cn/feishu-cli", note:"授权 Agent 直接读写飞书文档与多维表格" },
+  { mod:"M3", name:"MIT Film Lexicon 电影词典", url:"https://shea.mit.edu/ramparts/commentaryguides/glossary/filmlexicon.htm", note:"麻省理工学院权威电影摄影与视听语言术语词典" },
+  { mod:"M3", name:"阿里云百炼视频提示词指南", url:"https://docs.bailian.console.aliyun.com/zh/model-studio/happywan-video-generation-prompt-guide", note:"Wan 系列官方提示词指南（配合百炼 CLI 关闭平台改写）" },
+  { mod:"M3", name:"火山方舟 Ark 官方 Skills", url:"https://docs.volcengine.com/docs/ark/ark-document-skills?lang=zh", note:"Seedance 官方提示词增强 Skill 入口" },
+  { mod:"M3", name:"MiniMax H3 (h3-prompt-writing)", url:"https://github.com/MiniMax-AI/MiniMax-H3", note:"H3 官方多模态提示词编译 Skill" },
+  { mod:"M3", name:"即梦官方 CLI 与短剧 Skill", url:"https://jimeng.jianying.com/ai-tool/install?from_page=system_message&tab=cli", note:"Agent 通过 CLI 生图生视频及操作即梦画布储藏间" },
+  { mod:"M3", name:"RunningHub 海外站", url:"https://www.runninghub.ai", note:"高性价比多并发 API 平台，跑 H3 低成本预演首选" },
+  { mod:"M2", name:"Pinterest", url:"https://www.pinterest.com/", note:"高赞同类视觉图源库，筛 15 张建 MJ --p 风格板" },
+  { mod:"M2", name:"Three.js", url:"https://threejs.org/", note:"代码算俯视站位调度图与机位透视，解决生图错乱" },
+  { mod:"M2", name:"MadGeniusPrevis", url:"https://www.madgeniusprevis.com/app", note:"免费轻量 3D 白模与 FPV 镜头预演（支持 MCP）" },
+  { mod:"M2 / M5", name:"Mirage Tesseract", url:"https://github.com/mirage-hq/Tesseract", note:"免重型 Blender，搭积木式 3D 多人调度与工程预览" },
+  { mod:"M2", name:"Voyager Vork", url:"https://github.com/voyager-so/vork", note:"轻量极速 3D/视频创作工具" },
+  { mod:"M2 / M5", name:"Escapement (纯代码无头3D范例)", url:"https://github.com/Leonxlnx/escapement", note:"Opus 5.5 无头模式纯代码生成高精度机械动画标杆" },
+  { mod:"M5", name:"Remotion", url:"https://github.com/remotion-dev/remotion", note:"React + SVG 纯代码编程生成视频与时间线网页预览" },
+  { mod:"M5", name:"HyperFrames (HeyGen)", url:"https://github.com/heygen-com/hyperframes", note:"内置数百动效组件与灵感库的代码动画剪辑框架" },
+  { mod:"M5", name:"Claude-Video", url:"https://github.com/bradautomates/claude-video", note:"AI 驱动的代码化视频自动剪辑参考工具" },
+  { mod:"M5", name:"ChatCut", url:"https://chatcut.io/", note:"对话式 AI 剪辑桌面端与 MCP 服务" },
+  { mod:"M5", name:"剪映 (CapCut) 官方 Skills", url:"https://www.capcut.cn/skills?from=nav", note:"官方剪映能力接入，利用丰富曲库与花字素材" },
+  { mod:"M5", name:"DaVinci Resolve MCP", url:"https://github.com/samuelgursky/davinci-resolve-mcp", note:"达芬奇专业剪辑调色 MCP 桥接服务" },
+  { mod:"M5", name:"MusicDL", url:"https://github.com/CharlesPikachu/musicdl", note:"批量搜索下载候选 BGM 交由 AI 初筛" },
+  { mod:"M0", name:"Sub2API 订阅转 API 网关", url:"https://github.com/Wei-Shaw/sub2api", note:"把 ChatGPT Plus 挂载为 Image 2.6 生图 API 双吃" },
+  { mod:"M0", name:"DeepSeek Harness & Reasonix", url:"https://www.deepseek.com/harness/", note:"DeepSeek 任务执行工作台（另见 https://reasonix.io/ ）" }
+];
+
+function filterScenarios(cat, btn) {
+  document.querySelectorAll('#scenarioTabs .tab-btn').forEach(b => b.classList.remove('active'));
+  if (btn) btn.classList.add('active');
+  const grid = document.getElementById('scenarioGrid');
+  const list = cat === 'all' ? SCENARIOS : SCENARIOS.filter(s => s.cat === cat);
+  grid.innerHTML = list.map(s => `
+    <div class="card">
+      <div class="card-head">
+        <h3>${s.title}</h3>
+        <span class="badge">${s.badge}</span>
+      </div>
+      <p>${s.desc}</p>
+      <div class="code-box">${s.cmd.replace(/</g,'&lt;')}<button class="copy-btn" onclick="copyCode(this)">复制</button></div>
+    </div>
+  `).join('');
+}
+
+function renderSources() {
+  const q = document.getElementById('srcSearch').value.toLowerCase();
+  const rows = SOURCES.filter(x => (x.mod + x.name + x.url + x.note).toLowerCase().includes(q));
+  document.getElementById('srcBody').innerHTML = rows.map(x => `
+    <tr>
+      <td><span class="badge">${x.mod}</span></td>
+      <td><b>${x.name}</b></td>
+      <td><a href="${x.url}" target="_blank" rel="noopener">${x.url}</a></td>
+      <td style="color:var(--muted);">${x.note}</td>
+    </tr>
+  `).join('');
+}
+
+function copyCode(btn) {
+  const text = btn.parentElement.innerText.replace(/复制$|已复制$/, '').trim();
+  navigator.clipboard.writeText(text).then(() => {
+    btn.textContent = '已复制';
+    setTimeout(() => btn.textContent = '复制', 1500);
+  });
+}
+
+filterScenarios('all', document.querySelector('#scenarioTabs .tab-btn'));
+renderSources();
+</script>
+</body>
+</html>
