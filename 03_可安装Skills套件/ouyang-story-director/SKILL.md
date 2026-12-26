@@ -1,0 +1,58 @@
+---
+name: ouyang-story-director
+description: >-
+  模块 M3：高密度松紧故事流 AI 视频导演提示词与 4s→45s 分级试拍 Skill。当用户需要为 Kling 4.5、Seedance、Wan 3.0 或 MiniMax H3 编写院线级 2D 手绘动画、3D CG 或跨媒介一镜到底视频提示词，设计五层打击感与帧级声画统筹，或规划低成本试拍验证方案时使用。
+---
+
+# Ouyang Story Director（模块 M3：高密度故事流导演与分级试拍）
+
+本 Skill 严格遵循「3 + 1」分层架构（`id=160584-#160605`）：动笔写提示词前，**AI 进场第一步必须先读取项目或本目录下的独立“导演风格”审美文档 [aesthetic-preferences.md](./references/aesthetic-preferences.md)**；至于第三层资料库 [golden-story-prompts.md](./references/golden-story-prompts.md)（6 篇完整标杆长文），**默认不主动全量翻读**，仅在需要对齐具体体裁结构或抽查示范时按需查阅，防止干扰上下文。
+
+## 1. 核心导演心法：“道 · 法 · 器”三层结构
+（数据依据：`#2028-#2033`, `#3548-#3563`, `#5093-#5106`）
+
+1. **道（节奏与情绪骨架）**：用标准概念词与名作先导词定死全片戏剧张力与情绪曲线（例如“借《阿斯塔特 2》在声势最高处骤然收声的节奏”）。
+2. **法（必保机位与空间尺度）**：参考 [MIT Film Lexicon](https://shea.mit.edu/ramparts/commentaryguides/glossary/filmlexicon.htm) 科班术语，仅对**开场第一眼镜头**、**核心高潮极端视角**（如 `14mm 超广角贴地仰拍 + 前景虚焦参照物`）和**终局落幅**（如 `85mm 浅景深特写`）精准锁死焦段、机位与主光源反转。
+3. **器（拉爆质感的专业原语）**：用“精准概念词 + 物理细节兜底”（例如写“**血月**”而非“红色的月亮”；写“**板野马戏多重弧线 / 中村丰方块 / 后期撮影逆光弥散 / 次表面散射 SSS**”），每个段落挑 1–2 个高权重专业原语拉满质感。
+
+## 2. 四段式「松紧结合故事流」撰写规范
+（数据依据：`#4662`, `#4684`, `#4850`, `#4986`, `#4996-#5002`, `#5066-#5077`, `#5159`, `#5433-#5439`）
+
+对于 Kling 4.5 等具备强导演调度能力的模型，**严禁逐秒硬塞十几栏机械分镜表**（写太细模型会像慢动作回放，写太少变僵尸）。按以下四段输出：
+
+1. **【概要】**：1 段话定死片长规格、媒介画风、核心戏剧冲突与首尾闭环。
+2. **【参考素材绑定 & 整体设定】**：
+   - 若有首帧图，明确锁定继承自首帧的**主体守恒锚点**（骨相、发色、服饰配件在自身左/右侧与画面左/右侧的对应关系，跨场景或跨媒介变形时锚点始终守恒）；
+   - 锚定 2~4 部标杆作品的专项长板（如 A 作的协同原画 + B 作的空间透视 + C 作的后期撮影光影）。
+3. **【全局声画统筹】**：
+   - 直接在提示词内设计帧级配乐与物理拟音（支持用 `{...}` 标注精确物理音效）；
+   - 明确**留白与起乐节点**（如前半段停乐留白仅靠风声与金属摩擦声压迫，第 X 秒刺穿瞬间首次炸入唢呐/大鼓或交响低弦，第 Y 秒切特写戛然停乐）。
+   - 结尾固定仅保留极简明确排除项：`全片无字幕、无画面文字、无水印`。
+4. **【发生的事 / 故事正文】**：
+   - **松紧法则**：必保的关键构图写明焦段与机位（紧）；两人高速交锋对招、连续空间穿梭的过程**不限定死板切镜**，改用短促有力的**动宾短语**写清动作发起、能力物理交互、惯性反馈与环境破坏结果（松），让视频模型自主完成最顺畅的镜头衔接。
+
+## 3. 分级试拍止损门禁（4s Gate → 45s Full）与模型路由
+（数据依据：`#686`, `#821-#835`, `#2703`, `#3589-#3592`, `#6289-#6290`, `#6364-#6370`）
+
+生成完整提示词后，**必须同时输出一段【4 秒高难试拍切片提示词】**并提醒执行以下路由：
+
+| 目标方向 | 首选视频模型与通道 | 强制编译/提交规范 |
+| --- | --- | --- |
+| **2D 剧场版动画 / 跨媒介 / 45s 故事直出** | **Kling 4.5**（RunningHub API / 即梦 / 官方） | 先抽全片**最难的 4 秒打斗或 4 秒切 4 画风**跑 480P 试拍；动作与画风对位后再跑 45 秒正片。 |
+| **低成本 2D 动画一致性验证** | **Wan 3.0**（**必须走阿里云百炼 CLI**） | 先读 [百炼官方提示词指南](https://docs.bailian.console.aliyun.com/zh/model-studio/happywan-video-generation-prompt-guide)，**必须在百炼 CLI 中关闭“提示词自动优化”**（切勿在即梦网页调 Wan 3.0，会被强改提示词变廉价番）。 |
+| **真人实拍 / 重工业 3D CG** | **Seedance 2.5** 或 **Kling 4.5** | 调 Seedance 前先读 [火山方舟官方增强 Skill](https://docs.volcengine.com/docs/ark/ark-document-skills?lang=zh)；抽卡时若听到异常水流杂音立即废片重抽。 |
+| **1 毛钱极速走位动态预演** | **MiniMax H3**（[RunningHub 海外站](https://www.runninghub.ai) ≥3 并发） | 先用官方 [MiniMax-AI/MiniMax-H3 (`h3-prompt-writing`)](https://github.com/MiniMax-AI/MiniMax-H3) 编译后再通过 API 批量提交。 |
+
+## 自检清单（输出前必核）
+- [ ] 是否已检查并剔除模型默认惯性意象（未指定时乱塞的雨夜、大海巨鲸、无意义环绕镜头）？
+- [ ] 是否做到了全篇正向视觉与物理结果引导，没有堆砌“不要/禁止”负面句式？
+- [ ] 2D 动作戏是否已嵌入律表切换（一拍二/一拍一/顿帧一拍三）、形变帧、冲击帧与后期 `撮影` 光影？
+- [ ] 是否同步附带了供低成本止损验证的 **4 秒最难片段试拍提示词**？
+
+## 原始信息源出处
+- **MIT 电影视听词典**：https://shea.mit.edu/ramparts/commentaryguides/glossary/filmlexicon.htm
+- **阿里云百炼视频提示词官方指南**：https://docs.bailian.console.aliyun.com/zh/model-studio/happywan-video-generation-prompt-guide
+- **火山方舟 Ark 官方文档 Skills**：https://docs.volcengine.com/docs/ark/ark-document-skills?lang=zh
+- **MiniMax H3 官方 `h3-prompt-writing`**：https://github.com/MiniMax-AI/MiniMax-H3
+- **即梦官方 CLI 与短剧 Skill**：https://jimeng.jianying.com/ai-tool/install?from_page=system_message&tab=cli ｜ https://bytedance.larkoffice.com/wiki/FVTwwm0bGiishxkKOoScdHR2nsg
+- **Tingxing.ai 成品提示词参考库**：https://tingxing.ai/prompts
