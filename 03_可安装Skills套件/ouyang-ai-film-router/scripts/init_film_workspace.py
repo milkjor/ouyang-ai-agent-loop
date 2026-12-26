@@ -1,0 +1,99 @@
+#!/usr/bin/env python3
+"""Initialize a standardized AI Film workspace based on Ouyang's Agent Loop SOP."""
+import argparse
+import json
+import os
+import subprocess
+from datetime import datetime
+
+AGENTS_MD_TEMPLATE = """# {title} — AI Film Workspace Rules (AGENTS.md)
+
+## 核心创作准则
+1. **遇事不决学名作**：在设计视觉美术、场面调度、作画张力或声画节奏时，优先检索并显式锚定影史/动画史公认名作的具体段落作为参数先导词。
+2. **科班知识随堂标注**：回复中涉及任何电影摄影、二维原画律表、三维渲染材质（PBR/SSS）、后期撮影或声学混音的科班专有名词时，顺带用一句话说明其专业术语与视听作用。
+3. **正向引导优先**：编写送模提示词时直接描述期望呈现的画面与物理结果；除“无字幕、无画面文字、无水印”外，避免堆砌负面禁令引发大象效应。
+4. **先 4 秒试拍、后 45 秒正片**：任何长镜头或复杂打戏必须先抽取最难的 4 秒片段进行低成本试拍对位，确认画风与动作达标后再放行长片。
+5. **外科手术式修改**：试片复盘修改提示词时，仅局部替换问题时间窗及关联引用锚点，严禁推翻重写已验证通过的段落。
+6. **已读素材必留档**：所有通过质检或由模型读取分析过的音视频/图像素材，必须同步登记至根目录 `asset-index.json`。
+
+## 目录结构约定
+- `references/aesthetic-preferences.md`：独立审美偏好页（日常微调口味只改此文件，不改通用 Skill）
+- `references/story-seeds.md`：外部拉片与评论区高赞故事种子库（用于打破大模型默认创意惯性）
+- `prompts/`：各场次四段式高密度故事提示词与 4s 试拍切片提示词
+- `assets/styleboards/`：Midjourney `--p` 风格板记录、角色三视图与单图四宫格首帧
+- `renders/previs_4s/`：4 秒低成本试拍样片与抽帧拼图
+- `renders/finals/`：正式成片与代码剪辑工程输出
+- `asset-index.json`：顶层素材元数据索引表
+"""
+
+PREFS_TEMPLATE = """# 个人审美偏好页（Aesthetic Preferences）
+
+> 本文件与通用 Skill 逻辑解耦。日常审美升级仅更新本页参数。
+
+## 1. 反模型惯性强制外部变量检查
+- 禁用无指定场景下的默认“赛博雨夜”（Gemini 常见惯性）与无故插入“深海巨鲸/悬浮海”（GPT/Astra 常见惯性）。
+- 禁用无意义的 360 度环绕运镜；机位运动必须服务于力量传递或空间揭示。
+
+## 2. 偏好的二维剧场版动画质感原语
+- **作画时基与律表**：24fps 基准；常态叙事一拍二（on twos），高速交锋与爆发一拍一（on ones），重击命中顿帧/持画一拍三（on threes）。
+- **形变与爆发**：高速运动穿插涂抹帧（smear frames）、弹性拉伸变形帧、极端透视缩短（拳/足贴镜急剧放大）；最高潮撞击直出 1–2 帧纯黑底白线手绘冲击帧（impact frames）。
+- **后期撮影（Compositing）**：明确光源方向的强烈逆光、环境色反射、空气浮尘体积光束、柔和高光弥散（bloom/halation）与瞬时曝光变化，脱离廉价 TV 番平涂感。
+
+## 3. 偏好的声画统筹节奏
+- 拒绝全程铺满背景音乐：开场蓄势或极度压迫段优先采用“停乐留白 + 高精度物理拟音”；转折爆发点精准卡帧炸入主奏乐器；终局特写戛然收声留余韵。
+"""
+
+
+def main():
+    parser = argparse.ArgumentParser(description="Initialize AI Film Workspace")
+    parser.add_argument("--dir", required=True, help="Target workspace directory")
+    parser.add_argument("--title", default="AI-Film-Project", help="Project title")
+    args = parser.parse_args()
+
+    root = os.path.abspath(args.dir)
+    subdirs = [
+        "references",
+        "prompts",
+        "assets/styleboards",
+        "renders/previs_4s",
+        "renders/finals",
+    ]
+    for sd in subdirs:
+        os.makedirs(os.path.join(root, sd), exist_ok=True)
+
+    agents_path = os.path.join(root, "AGENTS.md")
+    if not os.path.exists(agents_path):
+        with open(agents_path, "w", encoding="utf-8") as f:
+            f.write(AGENTS_MD_TEMPLATE.format(title=args.title))
+
+    prefs_path = os.path.join(root, "references", "aesthetic-preferences.md")
+    if not os.path.exists(prefs_path):
+        with open(prefs_path, "w", encoding="utf-8") as f:
+            f.write(PREFS_TEMPLATE)
+
+    seeds_path = os.path.join(root, "references", "story-seeds.md")
+    if not os.path.exists(seeds_path):
+        with open(seeds_path, "w", encoding="utf-8") as f:
+            f.write("# 外部故事种子与拉片脑洞库（Story Seeds）\n\n- 在此记录全网拉片与评论区采集的高反差一句话故事种子。\n")
+
+    index_path = os.path.join(root, "asset-index.json")
+    if not os.path.exists(index_path):
+        with open(index_path, "w", encoding="utf-8") as f:
+            json.dump({"project": args.title, "created_at": datetime.now().isoformat(), "assets": []}, f, ensure_ascii=False, indent=2)
+
+    gitignore_path = os.path.join(root, ".gitignore")
+    if not os.path.exists(gitignore_path):
+        with open(gitignore_path, "w", encoding="utf-8") as f:
+            f.write("renders/**/*.mp4\nrenders/**/*.mov\n__pycache__/\n.DS_Store\nnode_modules/\n")
+
+    if not os.path.exists(os.path.join(root, ".git")):
+        try:
+            subprocess.run(["git", "init"], cwd=root, check=False, capture_output=True)
+        except Exception:
+            pass
+
+    print(f"[OK] Workspace initialized at: {root}")
+
+
+if __name__ == "__main__":
+    main()
