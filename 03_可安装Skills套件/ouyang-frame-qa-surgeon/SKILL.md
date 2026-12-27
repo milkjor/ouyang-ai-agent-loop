@@ -6,29 +6,34 @@ description: >-
 
 # Ouyang Frame QA & Surgeon（模块 M4 & M5：抽帧律表自检、外科手术精修与代码成片）
 
-本 Skill 实现欧阳同学定义的核心人机质检与后期闭环（数据依据：`#0021-#0026`, `#641-#690`, `#1234`, `#3973-#3993`, `#5245-#5255`）：
+本 Skill 实现核心人机质检与后期闭环：
 > *“试片完，AI 抽帧拼一张图读进上下文自检，你自己看一遍，进入 `/grill-me` 对齐需求，只做外科手术式局部修改，通过后留档建顶层索引并交代码/MCP 成片。”*
 
 ## 1. 极低 Token 视觉抽帧自检（双模式）
 
 避免在不支持服务端缓存的客户端中反复直接上传大体积视频消耗几十 G 流量（`#4024`, `#4256-#4259`）。优先运行内置抽帧拼图脚本：
 
-1. **全片快速粗检（1fps 网格拼图，单张仅耗 ~1000 Token，`#5253`, `#5537`）**：
+1. **通看拉片 / 全片快速粗检（1fps，1 秒 1 帧足够，单张仅耗 ~1000 Token）**：
    ```bash
    python scripts/build_frame_grid.py --video sample.mp4 --fps 1 --cols 5 --out qa_overview_1fps.jpg
    ```
    读取生成的 `qa_overview_1fps.jpg`，逐格核查人物一致性、左右方位守恒、肢体穿模及转场断裂秒数。
-2. **高速打戏“动画律表”精检（12fps 逐帧拼图，`#679-#682`）**：
-   定位到可疑的 2~3 秒打斗区间后，提取每秒 12 帧律表图检查一拍一/顿帧/冲击帧是否到位：
+2. **核心细节段与高速打戏“动画律表”精检（0.3s/帧 或 12fps 逐帧拼图）**：
+   定位到关键细节或可疑的 2~3 秒打斗区间后，按 **0.3s/帧（`--fps 3.33`）** 或 **12fps 律表图**加密抽帧检查一拍一/顿帧/冲击帧是否到位：
    ```bash
+   # 核心细节段 0.3s 间隔抽帧
+   python scripts/build_frame_grid.py --video sample.mp4 --fps 3.33 --start 6.0 --duration 4.0 --cols 5 --out qa_detail_0p3s.jpg
+   # 高速打斗 12fps 动画律表
    python scripts/build_frame_grid.py --video sample.mp4 --fps 12 --start 8.0 --duration 2.5 --cols 6 --out qa_timesheet_12fps.jpg
    ```
-   *(注：若在支持服务端文件缓存的 GPT-6.3 Astra / API 环境中，也可单次上传视频利用 100% 服务端缓存反复帧级核对，`#5245-#5248`。)*
+   - **音频与台词核验**：对包含对白/吟唱的短片（如 Kling 4.5 实测易出现**台词念错**），务必同步人工听审或检查音频转写。
+   *(注：在支持服务端文件缓存的 GPT-6.3 Astra / API 环境中，可单次上传视频利用 100% 服务端缓存反复帧级核对并执行工程脚本，但**切勿让 Astra 直接重写/精简创意提示词**。)*
 
 ## 2. `/grill-me` 需求对齐与专家四问破局
 
-1. Agent 汇报自检发现的瑕疵秒数，并结合创作者主观审片意见，通过高密度追问（参照 [mattpocock/skills (`grill-me`)](https://github.com/mattpocock/skills) 或生成可视化 HTML 对齐页 [QingYunA/answer-me-with-html](https://github.com/QingYunA/answer-me-with-html)）确认修改意图。
-2. **反复修改仍不对味时的破局元提示词**（数据依据：`#1234`）：
+1. **先复述目标防偏起手式**：在修改前先要求 Agent 执行——*「先别动手。用你自己的话、用大白话复述一遍，你认为我的目标是什么、我真正想解决的问题是什么。看完再执行。」*
+2. Agent 汇报自检发现的瑕疵秒数，并结合创作者主观审片意见，通过高密度追问（参照 [mattpocock/skills (`grill-me`)](https://github.com/mattpocock/skills) 或生成可视化 HTML 对齐页 [QingYunA/answer-me-with-html](https://github.com/QingYunA/answer-me-with-html)）确认修改意图。
+3. **反复修改仍不对味时的破局元提示词**：
    > *“我想要的是一个更深入的版本，而不是一个更大的版本。在重写之前：（1）请说明该领域的顶尖科班专家会做哪些我没有要求的事情；（2）请列出他们会从哪些最原始的素材入手，而不是我已经整理好的素材；（3）请列出他们会使用的具体方法和工具；（4）除了你我之外，还有什么客观指标可以证明结果是正确的。然后，据此修正方案。”*
 
 ## 3. 外科手术式精修铁律（严禁全文重写）
