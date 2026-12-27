@@ -148,18 +148,18 @@
   <main>
     <div class="hero" id="overview">
       <h1>Ouyang AI Agent Loop 使用场景与实操手册</h1>
-      <p>源自微信群 <b>【Work-Fisher】充电群四群</b>（已同步至 <code>2026/12/25 12:20</code> 共 <b>6,409</b> 条原始发言，含「3+1 Skill 分层架构」与「影史对标迁移五步法」最新迭代）→ 封装为 <b>6 套可即插即用的模块化 Skills + 5 个 Python 自动化脚本</b>。</p>
+      <p>基于实证工作流沉淀（已增量同步至 <code>2026/12/27</code>，涵盖 <b>Skill + CLI + 权威语义数据库</b> 升级、<b>1,000+</b> 提示词视频库与 <b>300+</b> 本教科书/访谈方法论）→ 封装为 <b>6 套可即插即用的模块化 Skills + 5 个 Python 自动化脚本</b>。</p>
       <div class="stats">
-        <div class="stat"><div class="num">6,409 条</div><div class="lbl">截至 12/25 12:20 全量增量同步</div></div>
-        <div class="stat"><div class="num">3 + 1 架构</div><div class="lbl">教科书/术语短例/按需库 + 独立导演风格页</div></div>
+        <div class="stat"><div class="num">1,000+ 视频</div><div class="lbl">提示词视频库持续演进</div></div>
+        <div class="stat"><div class="num">3+1 · CLI</div><div class="lbl">教科书/术语/语义库 + 独立风格页</div></div>
+        <div class="stat"><div class="num">400K 红线</div><div class="lbl">单主创作文档 + 双轨分流</div></div>
         <div class="stat"><div class="num">5 个脚本</div><div class="lbl">初始化 / 打标台 / 四宫格 / 律表 / 索引</div></div>
-        <div class="stat"><div class="num">48 项出处</div><div class="lbl">官方 GitHub / 文档 / 社区原址核验</div></div>
       </div>
     </div>
 
     <section id="install">
       <h2>一、3 分钟安装与环境准备 <span class="badge green">开箱即用</span></h2>
-      <p style="color:var(--muted);font-size:14px;">解压整合包 <code>Ouyang_AI_Agent_Loop_完整整合包_v1.0.zip</code> 后，运行根目录安装脚本即可自动部署到 <code>~/.agents/skills/</code>（Antigravity / Claude Code / Codex 通用）：</p>
+      <p style="color:var(--muted);font-size:14px;">解压公开精简套件包 <code>Ouyang_AI_Agent_Loop_Skills_Kit_v1.0.zip</code> 后，运行根目录安装脚本即可自动部署到 <code>~/.agents/skills/</code>（Antigravity / Claude Code / Codex 通用，支持安全幂等重装）：</p>
       <div class="code-box">powershell -ExecutionPolicy Bypass -File .\install_skills.ps1<button class="copy-btn" onclick="copyCode(this)">复制</button></div>
       <p style="color:var(--muted);font-size:13.5px;margin-top:12px;">如需运行图片四宫格与视频抽帧律表脚本，确保安装 Pillow 与 FFmpeg：</p>
       <div class="code-box">pip install pillow<button class="copy-btn" onclick="copyCode(this)">复制</button></div>
@@ -276,10 +276,11 @@ python update_asset_index.py --index asset-index.json --search "冲击帧"<butto
     <section id="pitfalls">
       <h2>六、实证高频避坑红线 <span class="badge warn">必看</span></h2>
       <div class="callout"><b>红线 1 · 禁止在即梦网页调 Wan 3.0：</b>即梦会强改你的提示词导致退化为廉价 2D 番；跑 Wan 3.0 务必使用<b>阿里云百炼 CLI 并关闭提示词自动优化</b>。</div>
-      <div class="callout"><b>红线 2 · 禁止让 GPT-6.3 Astra 直接精简打戏提示词：</b>Astra 写 Skill 极精炼，但写打斗提示词会自作聪明删减核心动作，且默认高频塞“大海与巨鲸”；写视频故事主力首选 <b>Gemini Neon / Carbon</b>（显式指定场景防默认“雨夜”）。</div>
-      <div class="callout"><b>红线 3 · 禁止在长工作会话 A 中原地修改 Skill：</b>必须复制对话 ID 到干净会话 B 跑 <code>/learn</code>，通用流程与个人审美偏好页解耦，且通过<b>无记忆干净子代理 One-Shot 盲测</b>后才合入。</div>
-      <div class="callout"><b>红线 4 · 禁止把负面禁令堆满提示词：</b>删掉大部分“不要 xxx / 禁止 xxx”防止大象效应，改用正向画面与物理结果引导（仅保留“无字幕、无水印”）。</div>
-      <div class="callout"><b>红线 5 · 落实「3 + 1」分层且 AI 进场必先读独立导演风格页（12/25 最新定型）：</b>普通创意 Skill 敌不过模型惯性，真正有效的是塞入硬核教科书内容（L1 通用流程+无创意教科书 / L2 专业术语+展开+短例 / L3 具体资料库默认不主动让 AI 翻读），并将个人“导演风格”审美文档完全独立出来维护，AI 进场第一步先读它。</div>
+      <div class="callout"><b>红线 2 · 模型分工纠偏：严禁让 GPT-6.3 Astra 写剧情、分镜或精简创作型 Skill（2026/12/27）：</b>Astra 过度压缩会把布光/景深/前中后景压成几个字吞掉知识，它<b>只适合工程 CLI 与执行既有 Skill</b>；创作、镜头语言与创作型 Skill 首选 <b>Gemini Carbon (High)</b>，日常均衡可选 <b>Gemini Neon (xHigh/High)</b>（显式指定场景防默认“雨夜”）。</div>
+      <div class="callout"><b>红线 3 · 双轨分流 + 400K 红线 + 单主创作文档：</b>核心创作必须在<b>单个主对话</b>围绕<b>一份核心创作文档（故事圣经）</b>推进（防无上下文子代理产生“AI 味”），批量工程/检索走 Swarm；上下文控制在 <b>400K 以内</b>，阶段收口主动压缩。</div>
+      <div class="callout"><b>红线 4 · 先复述目标再执行 + AB 双会话改 Skill：</b>复杂任务前先让 Agent 用大白话复述目标与痛点再动手；改 Skill 必须复制会话 A ID 到干净会话 B 跑 <code>/learn</code>，并通过<b>无记忆干净子代理 One-Shot 盲测</b>。</div>
+      <div class="callout"><b>红线 5 · 升级「3 + 1」+ <code>Skill + CLI + 权威语义数据库</code>：</b>把 300+ 本访谈/教材沉淀进语义库，<code>AGENTS.md</code> 第一条铁律要求<b>必须使用精确专业术语</b>激活模型参数；个人“导演风格”文档完全独立，AI 进场先读。</div>
+      <div class="callout"><b>红线 6 · MJ 极简与审美偏置 + Kling 4.5 实测提醒：</b>挂 <code>--p</code> 后极简提示词（有时 <code>--p</code> + 几个字即可）；MJ 搜图注意显式排除模型偏置（如“不要西方人面孔”）；Kling 4.5 短片核验<b>台词念错</b>并留意二创限制；评估新模型可用 <b>Three.js 定制主体测试</b>替代 SVG 鹈鹕骑车。</div>
     </section>
 
     <section id="sources">
@@ -313,14 +314,14 @@ const SCENARIOS = [
     desc:"读取独立审美页与 6 篇 SOTA 标杆范本，按“概要+守恒锚点+帧级声画统筹+松紧故事”成稿，并强制输出 4 秒最难片段低成本试拍切片。",
     cmd:"调用 ouyang-story-director，读取 aesthetic-preferences.md，写一段 45 秒 2D 剧场版双人超能打斗提示词（含一拍一/黑白冲击帧/后期撮影与帧级停乐炸乐），并单独抽出最难的 4 秒给我做 480P 试拍。" },
   { cat:"qa", badge:"M4 · Frame QA", title:"场景 6 · 抽帧律表视觉自检 + 外科手术局部修改",
-    desc:"1fps 拼单图 ~1000 Token 粗检全片，12fps 拼动画律表精查打戏；用 /grill-me 对齐需求后仅做外科手术局部改词，严禁全文重写。",
-    cmd:"调用 ouyang-frame-qa-surgeon，对 preview.mp4 生成 1fps 全片总览图和 8s~10.5s 的 12fps 动画律表自检；然后开启 /grill-me 对齐修改点，严格执行外科手术式局部修改提示词。" },
+    desc:"1fps 通看拉片 / 全片粗检，0.3s 或 12fps 动画律表精查打斗与台词；用 /grill-me 对齐需求后仅做外科手术局部改词，严禁全文重写。",
+    cmd:"调用 ouyang-frame-qa-surgeon，对 preview.mp4 生成 1fps 全片总览图、关键段 0.3s（--fps 3.33）及 8s~10.5s 的 12fps 动画律表自检并核验台词；先用大白话复述我的修改目标，再开启 /grill-me 做外科手术式局部修改。" },
   { cat:"qa", badge:"M5 · Code Post", title:"场景 7 · 顶层素材索引归档与零手动代码成片",
     desc:"通过质检的片段全部写入 asset-index.json，随后联动 HyperFrames / Remotion 动效或 ChatCut / 剪映 / 达芬奇 MCP 自动剪辑出片。",
     cmd:"调用 ouyang-frame-qa-surgeon，将这批通过质检的视频登记到 asset-index.json，并按 HyperFrames / ChatCut MCP 流程自动编排时间线、配乐与字幕出片。" },
   { cat:"meta", badge:"M6 · Evolver", title:"场景 8 · AB 双会话 /learn 沉淀与干净子代理盲测",
-    desc:"工作会话 A 踩坑后绝不原地改规则；复制对话 ID 到新开的干净会话 B 跑 /learn 精简重构，再派零上下文子代理 One-Shot 验收。",
-    cmd:"调用 ouyang-skill-evolver，读取工作会话 ID <粘贴会话A的ID> 执行 /learn 复盘，按 5 项反屎山清单更新 Skill 或审美偏好页，最后派干净子代理做一次 One-Shot 回归盲测。" }
+    desc:"工作会话 A 踩坑后绝不原地改规则；复制对话 ID 到干净会话 B（创作型 Skill 用 Carbon High，工程 CLI 用 Astra）跑 /learn 重构，再派零上下文子代理 One-Shot 验收。",
+    cmd:"调用 ouyang-skill-evolver，读取工作会话 ID <粘贴会话A的ID> 执行 /learn 复盘，按「3+1 + CLI 语义库」及 400K/单主文档清单更新 Skill 或审美偏好页，最后派干净子代理做一次 One-Shot 回归盲测。" }
 ];
 
 const SOURCES = [
@@ -335,7 +336,7 @@ const SOURCES = [
   { mod:"M1", name:"yt-dlp 下载器", url:"https://github.com/yt-dlp/yt-dlp", note:"命令行批量拉取全网样片视频落盘分析" },
   { mod:"M1", name:"SmartSearch", url:"https://github.com/konbakuyomu/smartsearch", note:"批量检索下载候选参考，AI 初筛后人工终选" },
   { mod:"M1 / M3", name:"Sakugabooru 作画库", url:"https://www.sakugabooru.com/", note:"按作画标签精准检索日本原画、打击感与冲击帧片段" },
-  { mod:"M1 / M3", name:"Tingxing.ai 实战提示词库", url:"https://tingxing.ai/prompts", note:"欧阳自建拉片成品高密度提示词与节奏曲线网站" },
+  { mod:"M1 / M3", name:"Tingxing.ai 实战提示词库", url:"https://tingxing.ai/prompts", note:"拉片成品高密度提示词与节奏曲线参考网站" },
   { mod:"M1 / M6", name:"飞书官方 CLI", url:"https://www.feishu.cn/feishu-cli", note:"授权 Agent 直接读写飞书文档与多维表格" },
   { mod:"M3", name:"MIT Film Lexicon 电影词典", url:"https://shea.mit.edu/ramparts/commentaryguides/glossary/filmlexicon.htm", note:"麻省理工学院权威电影摄影与视听语言术语词典" },
   { mod:"M3", name:"阿里云百炼视频提示词指南", url:"https://docs.bailian.console.aliyun.com/zh/model-studio/happywan-video-generation-prompt-guide", note:"Wan 系列官方提示词指南（配合百炼 CLI 关闭平台改写）" },

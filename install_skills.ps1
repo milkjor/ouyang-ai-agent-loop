@@ -15,10 +15,20 @@ if (-not (Test-Path $skillsSrc)) {
 }
 
 New-Item -ItemType Directory -Path $targetRoot -Force | Out-Null
+$resolvedTargetRoot = (Resolve-Path $targetRoot).Path.TrimEnd('\') + '\'
 
 $installed = @()
 Get-ChildItem -Path $skillsSrc -Directory | ForEach-Object {
     $dest = Join-Path $targetRoot $_.Name
+    if (Test-Path $dest) {
+        $resolvedDest = (Resolve-Path $dest).Path
+        if ($resolvedDest.StartsWith($resolvedTargetRoot, [System.StringComparison]::OrdinalIgnoreCase)) {
+            Remove-Item -Path $resolvedDest -Recurse -Force
+        }
+        else {
+            throw "Refusing to remove unexpected path outside target root: $resolvedDest"
+        }
+    }
     Copy-Item -Path $_.FullName -Destination $dest -Recurse -Force
     $installed += $_.Name
     Write-Host "[OK] 已安装 Skill: $($_.Name) -> $dest" -ForegroundColor Green

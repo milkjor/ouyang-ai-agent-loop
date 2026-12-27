@@ -4,15 +4,15 @@
 # Ouyang AI Agent Loop 套件：使用场景与实操方法手册（v1.0）
 
 > **适用环境**：Google Antigravity (AGY) / Claude Code / Codex / Cursor 等支持 `.agents/skills/` 规范的 AI Agent 工作台。
-> **数据更新基准**：已增量同步至 `2026/12/25 12:20:35`（累计提取 `6,409` 条记录，新增 `12/25` 午间「3+1 Skill 分层架构」与「影史对标迁移五步法」实证更新）。
-> **当前状态**：本套 6 个模块化 Skills 已全部同步安装至 `C:\Users\Administrator\.agents\skills\`，并在本目录下提供完整离线压缩包与一键安装脚本 [install_skills.ps1](./install_skills.ps1)。
+> **数据更新基准**：已增量同步至 **`2026/12/27`**（覆盖 **`Skill + CLI + 权威语义数据库`** 升级、**`1,000+`** 提示词视频库、**`300+`** 本访谈/教科书语义检索方法论、400K 上下文红线、单主创作文档原则与 Carbon/Neon/Astra 最新模型分工实测）。
+> **当前状态**：本套 6 个模块化 Skills 可通过根目录一键安装脚本 [install_skills.ps1](./install_skills.ps1) 部署至 `~/.agents/skills/`，并提供精简脱敏的公开套件包 `Ouyang_AI_Agent_Loop_Skills_Kit_v1.0.zip`。
 
 ---
 
 ## 一、快速上手：3 分钟完成首次接入
 
 ### 1. 解压与安装（如迁移到新电脑或分享给团队）
-解压 `Ouyang_AI_Agent_Loop_完整整合包_v1.0.zip` 后，右键使用 PowerShell 运行根目录下的 `install_skills.ps1`，即可将 6 个 Skill 自动安装到当前用户的 `~/.agents/skills/` 目录：
+解压 `Ouyang_AI_Agent_Loop_Skills_Kit_v1.0.zip` 后，右键使用 PowerShell 运行根目录下的 `install_skills.ps1`，即可将 6 个 Skill 自动安装到当前用户的 `~/.agents/skills/` 目录（已修复旧版重复覆盖嵌套问题，支持安全幂等重装）：
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File .\install_skills.ps1
@@ -65,7 +65,7 @@ powershell -ExecutionPolicy Bypass -File .\install_skills.ps1
 
 ## 四、5 个内置 Python 自动化脚本命令行速查
 
-所有脚本均位于 `03_可安装Skills套件/<skill名>/scripts/`（以及本机 `C:\Users\Administrator\.agents\skills\<skill名>/scripts/`）：
+所有脚本均位于 `03_可安装Skills套件/<skill名>/scripts/`（安装后位于 `~/.agents/skills/<skill名>/scripts/`）：
 
 ### 1. 一键初始化影视项目工作台
 ```bash
@@ -105,18 +105,24 @@ python update_asset_index.py --index asset-index.json --search "冲击帧"
 
 ---
 
-## 五、高频避坑清单（来自 4,612 条实证踩坑总结）
+## 五、高频避坑清单（来自实证踩坑总结）
 
 1. **为什么不要在即梦网页里跑 Wan 3.0？**
    即梦会自动强改你的提示词，把高密度动画提示词改写成廉价 TV 番。跑 Wan 3.0 务必走**阿里云百炼 CLI** 并关闭提示词自动改写优化。
-2. **为什么不要让 GPT-6.3 Astra 直接精简打斗提示词？**
-   Astra 写 Skill 极精炼老实，但写打戏提示词爱“自作聪明”删减核心动作与物理因果；写视频故事提示词主力首选 **Gemini Neon (High)** 或 **Carbon**（但记得显式写明场景，防 Neon 默认塞雨夜）。
-3. **为什么不能在干活的同一个长对话里顺手改 Skill？**
+2. **为什么严禁让 GPT-6.3 Astra 写剧情、分镜或精简创作型 Skill？（2026/12/27 重要纠偏）**
+   **Astra / GPT-6.3** 的过度精炼通病会把带布光、前中后景、浅景深的完整段落压成几个字，直接吞掉专业知识；它**只适合做工程 CLI 与严格执行既有 Skill**。写创作、镜头语言、以及重构创作型 Skill 主力首选 **`Gemini Carbon (High)`**（长思考慢但质量最强），日常均衡可选 **`Gemini Neon (xHigh / High)`**（显式指定场景防默认雨夜）。
+3. **为什么核心创作必须在单主对话、且控制在 400K 上下文内？**
+   无上下文子代理做创作极易受惯性影响产出浓重「AI 味」，并发 Swarm/子代理只用于批量工程/检索/核验；同时即便模型支持 1M 上下文，也应**控制在 400K 以内**并维持**单份核心创作文档（故事圣经）**，阶段收口即主动压缩/`/clear`。
+4. **为什么启动复杂任务前先发“防偏起手式”？**
+   先发：*「先别动手。用你自己的话、用大白话复述一遍，你认为我的目标是什么、我真正想解决的问题是什么。看完再执行。」*可显著降低理解偏差与提前停工。
+5. **为什么不能在干活的同一个长对话里顺手改 Skill？**
    长对话存在上下文腐烂与隐性记忆；务必复制对话 ID，新开干净会话 B 跑 `/learn` 修订，再派**无记忆干净子代理**做 One-Shot 盲测通过才合入。
-4. **为什么 Midjourney 图片经常加载不出来？**
-   代理节点触发了 Cloudflare 拦截，在软路由或代理规则中把 MJ 设为**直连**即可。
-5. **为什么普通创意 Skill 越写越没用？如何设计可长期维护的「3 + 1」结构？**（`2026/12/25` 最新定型）
-   普通创意 Skill 敌不过大模型惯性，真正有效的是往 Skill 里**塞入教科书级专业知识**，并严格按「3 + 1」分层（可拆可合）：**L1 通用流程+无创意教科书** → **L2 专业术语+展开+短例** → **L3 具体资料库（默认不让 AI 主动翻读）** + **独立个人“导演风格”文档（AI 进场第一步先读，绝不混入前三层）**。
+6. **为什么 Midjourney 图片经常加载不出来、搜图总跑偏？**
+   代理节点触发 Cloudflare 拦截时把 MJ 设为**直连**即可；挂 `--p` 后坚持**极简提示词**（有时 `--p` + 几个字即可）；让 Agent 去 MJ 搜图时注意模型审美偏置，显式加上排除约束（如“不要西方人面孔”）。
+7. **为什么普通创意 Skill 越写越没用？如何设计「3 + 1」+ `CLI + 语义数据库`？**
+   普通创意 Skill 敌不过大模型惯性，真正有效的是把 **300+ 本访谈/教材级专业知识**沉淀为 `Skill + CLI + 语义数据库`：`L1` 通用流程+无创意教科书（给 Agent 读）→ `L2` 精确专业术语+展开+短例（激活模型参数；**`AGENTS.md` 第一条铁律：必须使用精确术语**）→ `L3` 具体资料库+语义检索库（默认不主动全量翻读） + **`+1` 独立个人“导演风格”文档（AI 进场先读）**。
+8. **Kling 4.5 与抽帧拉片实测提醒**：
+   即梦上 Kling 4.5 已降价，但短片仍须核验**台词是否念错**，并留意平台二创限制趋严（聚焦原创）；拉片通看 **1fps** 足够，关键细节段加密至 **0.3s/帧（`--fps 3.33`）或 12fps 动画律表**。评估新模型三维能力可用 **Three.js 定制主体测试**替代常规 SVG「鹈鹕骑车」。
 
 ---
 
@@ -128,4 +134,4 @@ python update_asset_index.py --index asset-index.json --search "冲击帧"
 - **空间预演与代码剪辑**：[Three.js](https://threejs.org/) ｜ [MadGeniusPrevis](https://www.madgeniusprevis.com/app) ｜ [Mirage Tesseract](https://github.com/mirage-hq/Tesseract) ｜ [Remotion](https://github.com/remotion-dev/remotion) ｜ [HyperFrames](https://github.com/heygen-com/hyperframes) ｜ [ChatCut](https://chatcut.io/) ｜ [剪映 Skills](https://www.capcut.cn/skills?from=nav) ｜ [DaVinci Resolve MCP](https://github.com/samuelgursky/davinci-resolve-mcp) ｜ [MusicDL](https://github.com/CharlesPikachu/musicdl)
 - **算力中转网关**：[Wei-Shaw/sub2api](https://github.com/Wei-Shaw/sub2api) ｜ [pingdotgg/t3code](https://github.com/pingdotgg/t3code)
 
-> 完整 48 项出处溯源（含精确微信群消息编号）请参阅：[01_数据清洗与分析/数据清洗与全量信息源溯源分析报告.md](./01_数据清洗与分析/数据清洗与全量信息源溯源分析报告.md)。
+> 详细 SOP 架构与模块契约请参阅：[02_AI_Agent_Loop模块化SOP手册/AI_Agent_Loop模块化总架构与全流程SOP手册.md](./02_AI_Agent_Loop模块化SOP手册/AI_Agent_Loop模块化总架构与全流程SOP手册.md)。
