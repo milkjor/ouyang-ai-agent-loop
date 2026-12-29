@@ -7,7 +7,7 @@ description: >-
 # Ouyang Story Director（模块 M3：高密度故事流导演与分级试拍）
 
 本 Skill 严格遵循「3 + 1」分层升级架构（`Skill + CLI + 权威语义数据库`）：
-- **进场先读**：AI 动笔前第一步必须先读取独立“导演风格”审美文档 [aesthetic-preferences.md](./references/aesthetic-preferences.md)；
+- **进场先读**：AI 动笔前第一步必须先读取独立《审美与质检标准文档》（导演风格页）[aesthetic-preferences.md](./references/aesthetic-preferences.md)，并显式遵守**「禁止夸夸 / 客观挑错」**原则；
 - **语义召回术语激活参数**：用户只给大概方向时，先通过语义搜索从本地权威术语库召回精确专业术语候选，再用精确术语激活大模型参数（避免只写模糊大词“电影感”陷入模型惯性）；
 - **单主创作文档 & 先复述目标**：核心剧情与导演决策统一在**单个主对话**、围绕**一份核心创作文档（故事圣经）**推进；复杂写作前先用大白话复述确认目标与痛点再落笔；
 - **第三层资料库按需调用**：[golden-story-prompts.md](./references/golden-story-prompts.md)（6 篇完整标杆长文）**默认不主动全量翻读**，仅在对齐特定体裁结构或抽查示范时按需查阅。
@@ -42,7 +42,7 @@ description: >-
 
 | 目标方向 | 首选视频模型与通道 | 强制编译/提交规范 |
 | --- | --- | --- |
-| **2D 剧场版动画 / 跨媒介 / 45s 故事直出** | **Kling 4.5**（RunningHub API / 即梦 / 官方） | 先抽全片**最难的 4 秒打斗或 4 秒切 4 画风（强提示词可 1s 切 2D/3D/真人）**跑 480P 试拍；即梦上 Kling 4.5 已降价，但须留意短片**台词念错**痛点（成片必查音频）及平台**二创限制趋严**（优先做原创）。 |
+| **2D 剧场版动画 / 跨媒介 / 短段直出** | **Kling 4.5**（RunningHub API / 即梦 / 官方） | 参考 [Kling 官方 PE / Skills 文档](https://klingai.com/document-api/api/get-started/kling-skills)。先抽全片**最难的 4 秒开头或 4 秒切 4 画风（强提示词可 1s 切 2D/3D/真人）**跑试拍。**长时长降智避坑实测（2026/12/30）**：同提示词下 **15s 质感正常而 45s 易明显发糊/退化（疑长时长算力/路由降级）**；排查时先做 **15s vs 45s 对照实验**（别盲目自我怀疑提示词），遇降智优先切回 **15s 短段生成再拼接 / 首尾帧衔接**。另留意短片**台词念错**痛点及平台**二创限制趋严**（优先做原创）。 |
 | **低成本 2D 动画一致性验证** | **Wan 3.0**（**必须走阿里云百炼 CLI**） | 先读 [百炼官方提示词指南](https://docs.bailian.console.aliyun.com/zh/model-studio/happywan-video-generation-prompt-guide)，**必须在百炼 CLI 中关闭“提示词自动优化”**（切勿在即梦网页调 Wan 3.0，会被强改提示词变廉价番）。 |
 | **真人实拍 / 重工业 3D CG** | **Seedance 2.5** 或 **Kling 4.5** | 调 Seedance 前先读 [火山方舟官方增强 Skill](https://docs.volcengine.com/docs/ark/ark-document-skills?lang=zh)；抽卡时若听到异常水流杂音立即废片重抽。 |
 | **1 毛钱极速走位动态预演** | **MiniMax H3**（[RunningHub 海外站](https://www.runninghub.ai) ≥3 并发） | 先用官方 [MiniMax-AI/MiniMax-H3 (`h3-prompt-writing`)](https://github.com/MiniMax-AI/MiniMax-H3) 编译后再通过 API 批量提交。 |
@@ -53,9 +53,13 @@ description: >-
 - [ ] 是否注入了外部创作变量（原创构思/拉片拆解/影史参考），避免让 AI 凭空编奇葩设定？
 - [ ] 是否做到了全篇正向视觉与物理结果引导，没有堆砌“不要/禁止”负面句式？
 - [ ] 2D 动作戏是否已嵌入律表切换（一拍二/一拍一/顿帧一拍三）、形变帧、冲击帧与后期 `撮影` 光影？
-- [ ] 是否同步附带了供低成本止损验证的 **4 秒最难片段试拍提示词**（有对白时标明核验台词发音）？
+- [ ] 若参考了作画效果，是否已通过 `sakugabooru_cli.py` 对齐了精确作画技巧/原画/作品术语？
+- [ ] 是否明确区分了短段（15s）与长段（45s）路由风险，并附带 **4 秒最难开头试拍提示词**（有对白时标明核验台词发音）？
+- [ ] 自审与汇报是否做到**客观挑错、严禁“夸夸”捧杀**？
 
 ## 原始信息源出处
+- **Kling 官方 PE / Skills 文档**：https://klingai.com/document-api/api/get-started/kling-skills
+- **Sakugabooru 免费 API 动画作画库（配合 `ouyang-taste-radar/scripts/sakugabooru_cli.py`）**：https://www.sakugabooru.com/
 - **MIT 电影视听词典**：https://shea.mit.edu/ramparts/commentaryguides/glossary/filmlexicon.htm
 - **阿里云百炼视频提示词官方指南**：https://docs.bailian.console.aliyun.com/zh/model-studio/happywan-video-generation-prompt-guide
 - **火山方舟 Ark 官方文档 Skills**：https://docs.volcengine.com/docs/ark/ark-document-skills?lang=zh
