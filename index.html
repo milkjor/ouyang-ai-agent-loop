@@ -139,7 +139,7 @@
       <a href="#install">3 分钟安装部署</a>
       <a href="#scenarios">8 大使用场景与一键话术</a>
       <a href="#recipes">4 套组合工作流配方</a>
-      <a href="#scripts">5 个 Python 自动化脚本</a>
+      <a href="#scripts">6 个 Python 自动化脚本</a>
       <a href="#pitfalls">高频避坑红线</a>
       <a href="#sources">全量工具与 GitHub 出处检索</a>
     </nav>
@@ -148,12 +148,12 @@
   <main>
     <div class="hero" id="overview">
       <h1>Ouyang AI Agent Loop 使用场景与实操手册</h1>
-      <p>基于实证工作流沉淀（已增量同步至 <code>2026/12/27</code>，涵盖 <b>Skill + CLI + 权威语义数据库</b> 升级、<b>1,000+</b> 提示词视频库与 <b>300+</b> 本教科书/访谈方法论）→ 封装为 <b>6 套可即插即用的模块化 Skills + 5 个 Python 自动化脚本</b>。</p>
+      <p>基于实证工作流沉淀（已增量同步至 <code>2026/12/30</code>，涵盖 <b>Skill + CLI + 权威语义数据库</b>、<b>Sakugabooru 免费 API CLI</b>、<b>Kling 官方 PE/Skills</b>、<b>「禁止夸夸」标准文档契约</b> 与 <b>1,000+</b> 视频 / <b>300+</b> 教科书方法论）→ 封装为 <b>6 套可即插即用的模块化 Skills + 6 个 Python 自动化脚本</b>。</p>
       <div class="stats">
-        <div class="stat"><div class="num">1,000+ 视频</div><div class="lbl">提示词视频库持续演进</div></div>
-        <div class="stat"><div class="num">3+1 · CLI</div><div class="lbl">教科书/术语/语义库 + 独立风格页</div></div>
+        <div class="stat"><div class="num">1,000+ 视频</div><div class="lbl">提示词视频库 + Sakugabooru CLI</div></div>
+        <div class="stat"><div class="num">3+1 · CLI</div><div class="lbl">教科书/术语/语义库 + 独立标准页</div></div>
         <div class="stat"><div class="num">400K 红线</div><div class="lbl">单主创作文档 + 双轨分流</div></div>
-        <div class="stat"><div class="num">5 个脚本</div><div class="lbl">初始化 / 打标台 / 四宫格 / 律表 / 索引</div></div>
+        <div class="stat"><div class="num">6 个脚本</div><div class="lbl">初始化 / 打标 / 动画API / 四宫格 / 律表 / 索引</div></div>
       </div>
     </div>
 
@@ -241,11 +241,11 @@
     </section>
 
     <section id="scripts">
-      <h2>五、5 个内置 Python 自动化脚本命令行速查</h2>
+      <h2>五、6 个内置 Python 自动化脚本命令行速查</h2>
       <div class="card-grid">
         <div class="card">
           <h3>1. 初始化影视项目工作台</h3>
-          <p>自动创建 Git、AGENTS.md、独立审美偏好页、脑洞库与顶层素材索引。</p>
+          <p>自动创建 Git、AGENTS.md（含禁止夸夸/先读标准文档/精确术语等 6 条准则）、独立审美页与顶层素材索引。</p>
           <div class="code-box">python init_film_workspace.py --dir "D:\MyFilm\Demo01" --title "天穹炽翼"<button class="copy-btn" onclick="copyCode(this)">复制</button></div>
         </div>
         <div class="card">
@@ -254,18 +254,26 @@
           <div class="code-box">python build_taste_board_html.py --input samples.json --output taste_board.html<button class="copy-btn" onclick="copyCode(this)">复制</button></div>
         </div>
         <div class="card">
-          <h3>3. 单图四宫格多资产首帧打包</h3>
+          <h3>3. Sakugabooru 免费 API 作画参考 CLI（零密钥）</h3>
+          <p>检索已标好作画技巧/原画师/作品的动画参考片段并留存标签 JSON，扔给 AI 对齐专业术语。</p>
+          <div class="code-box">python sakugabooru_cli.py tags --name "impact" --limit 15
+python sakugabooru_cli.py search --tags "impact_frames" --limit 5
+python sakugabooru_cli.py download --id 123456 --out-dir references/sakuga_clips<button class="copy-btn" onclick="copyCode(this)">复制</button></div>
+        </div>
+        <div class="card">
+          <h3>4. 单图四宫格多资产首帧打包</h3>
           <p>将三视图、场景、道具、特效拼入 1920×1080 单张首帧，破解单图模型限制。</p>
           <div class="code-box">python pack_quad_asset_sheet.py --tl char.png --tr scene.png --bl prop.png --br fx.png --out quad_first_frame.png<button class="copy-btn" onclick="copyCode(this)">复制</button></div>
         </div>
         <div class="card">
-          <h3>4. 视频 1fps 总览 & 12fps 动画律表抽帧</h3>
-          <p>单张 1fps 拼图仅耗 ~1000 Token 即可自检全片；12fps 精准排查高速打斗崩坏帧。</p>
+          <h3>5. 视频 1fps 总览 / 0.3s 细节 & 12fps 律表抽帧</h3>
+          <p>单张 1fps 拼图仅耗 ~1000 Token 即可自检全片；0.3s/12fps 精准排查高速打斗崩坏帧。</p>
           <div class="code-box">python build_frame_grid.py --video sample.mp4 --fps 1 --cols 5 --out qa_1fps.jpg
+python build_frame_grid.py --video sample.mp4 --fps 3.33 --start 6.0 --duration 4.0 --cols 5 --out qa_0p3s.jpg
 python build_frame_grid.py --video sample.mp4 --fps 12 --start 8.0 --duration 2.5 --cols 6 --out qa_12fps.jpg<button class="copy-btn" onclick="copyCode(this)">复制</button></div>
         </div>
         <div class="card">
-          <h3>5. 顶层素材索引登记与跨项目检索</h3>
+          <h3>6. 顶层素材索引登记与跨项目检索</h3>
           <p>已读素材必留档，后续剪辑与复刻秒级命中，告别翻文件夹找素材。</p>
           <div class="code-box">python update_asset_index.py --index asset-index.json --file "renders/shot01.mp4" --tags "打斗,冲击帧" --summary "9.2s黑白冲击帧"
 python update_asset_index.py --index asset-index.json --search "冲击帧"<button class="copy-btn" onclick="copyCode(this)">复制</button></div>
@@ -280,7 +288,8 @@ python update_asset_index.py --index asset-index.json --search "冲击帧"<butto
       <div class="callout"><b>红线 3 · 双轨分流 + 400K 红线 + 单主创作文档：</b>核心创作必须在<b>单个主对话</b>围绕<b>一份核心创作文档（故事圣经）</b>推进（防无上下文子代理产生“AI 味”），批量工程/检索走 Swarm；上下文控制在 <b>400K 以内</b>，阶段收口主动压缩。</div>
       <div class="callout"><b>红线 4 · 先复述目标再执行 + AB 双会话改 Skill：</b>复杂任务前先让 Agent 用大白话复述目标与痛点再动手；改 Skill 必须复制会话 A ID 到干净会话 B 跑 <code>/learn</code>，并通过<b>无记忆干净子代理 One-Shot 盲测</b>。</div>
       <div class="callout"><b>红线 5 · 升级「3 + 1」+ <code>Skill + CLI + 权威语义数据库</code>：</b>把 300+ 本访谈/教材沉淀进语义库，<code>AGENTS.md</code> 第一条铁律要求<b>必须使用精确专业术语</b>激活模型参数；个人“导演风格”文档完全独立，AI 进场先读。</div>
-      <div class="callout"><b>红线 6 · MJ 极简与审美偏置 + Kling 4.5 实测提醒：</b>挂 <code>--p</code> 后极简提示词（有时 <code>--p</code> + 几个字即可）；MJ 搜图注意显式排除模型偏置（如“不要西方人面孔”）；Kling 4.5 短片核验<b>台词念错</b>并留意二创限制；评估新模型可用 <b>Three.js 定制主体测试</b>替代 SVG 鹈鹕骑车。</div>
+      <div class="callout"><b>红线 6 · Kling 4.5 长时长降智排查 & MJ 极简避坑（2026/12/30）：</b>同提示词下 <b>15s 正常而 45s 易发糊/马赛克（疑算力路由降级）</b>，排查先做 <b>15s vs 45s 对照实验</b>，降智切回 <b>15s 短段拼接</b>；另挂 <code>--p</code> 后极简提示词、MJ 搜图排除偏置、核验短片台词发音。</div>
+      <div class="callout"><b>红线 7 · 禁止“夸夸”捧杀 + 动手前先读《审美与质检标准文档》：</b>AI 缺乏明确标尺就容易把穿帮夸成“哇塞”。评审与创作前强制加载 <code>references/aesthetic-preferences.md</code> 并显式要求客观挑错。自动剪辑横向实测三大主力模型无本质差距，工具层面 <b>ChatCut 体验最好用</b>。</div>
     </section>
 
     <section id="sources">
@@ -335,7 +344,8 @@ const SOURCES = [
   { mod:"M1 / M2", name:"ego-lite 共享浏览器", url:"https://lite.ego.app/", note:"复用个人登录态，自动搜 MJ --p 值与操作网页端" },
   { mod:"M1", name:"yt-dlp 下载器", url:"https://github.com/yt-dlp/yt-dlp", note:"命令行批量拉取全网样片视频落盘分析" },
   { mod:"M1", name:"SmartSearch", url:"https://github.com/konbakuyomu/smartsearch", note:"批量检索下载候选参考，AI 初筛后人工终选" },
-  { mod:"M1 / M3", name:"Sakugabooru 作画库", url:"https://www.sakugabooru.com/", note:"按作画标签精准检索日本原画、打击感与冲击帧片段" },
+  { mod:"M1 / M3", name:"Sakugabooru 免费 API 作画库 (sakugabooru_cli.py)", url:"https://www.sakugabooru.com/", note:"零密钥免费 API，按作画技巧/原画师/作品标签检索下载片段并对齐术语" },
+  { mod:"M3", name:"Kling 官方 PE / Skills 文档", url:"https://klingai.com/document-api/api/get-started/kling-skills", note:"Kling 官方提示词工程与 Skills 文档（15s vs 45s 降智对照避坑）" },
   { mod:"M1 / M3", name:"Tingxing.ai 实战提示词库", url:"https://tingxing.ai/prompts", note:"拉片成品高密度提示词与节奏曲线参考网站" },
   { mod:"M1 / M6", name:"飞书官方 CLI", url:"https://www.feishu.cn/feishu-cli", note:"授权 Agent 直接读写飞书文档与多维表格" },
   { mod:"M3", name:"MIT Film Lexicon 电影词典", url:"https://shea.mit.edu/ramparts/commentaryguides/glossary/filmlexicon.htm", note:"麻省理工学院权威电影摄影与视听语言术语词典" },
@@ -353,7 +363,7 @@ const SOURCES = [
   { mod:"M5", name:"Remotion", url:"https://github.com/remotion-dev/remotion", note:"React + SVG 纯代码编程生成视频与时间线网页预览" },
   { mod:"M5", name:"HyperFrames (HeyGen)", url:"https://github.com/heygen-com/hyperframes", note:"内置数百动效组件与灵感库的代码动画剪辑框架" },
   { mod:"M5", name:"Claude-Video", url:"https://github.com/bradautomates/claude-video", note:"AI 驱动的代码化视频自动剪辑参考工具" },
-  { mod:"M5", name:"ChatCut", url:"https://chatcut.io/", note:"对话式 AI 剪辑桌面端与 MCP 服务" },
+  { mod:"M5", name:"ChatCut", url:"https://chatcut.io/", note:"对话式 AI 剪辑桌面端与 MCP 服务（实测自动剪辑体验好用，三大家模型无本质差距）" },
   { mod:"M5", name:"剪映 (CapCut) 官方 Skills", url:"https://www.capcut.cn/skills?from=nav", note:"官方剪映能力接入，利用丰富曲库与花字素材" },
   { mod:"M5", name:"DaVinci Resolve MCP", url:"https://github.com/samuelgursky/davinci-resolve-mcp", note:"达芬奇专业剪辑调色 MCP 桥接服务" },
   { mod:"M5", name:"MusicDL", url:"https://github.com/CharlesPikachu/musicdl", note:"批量搜索下载候选 BGM 交由 AI 初筛" },
