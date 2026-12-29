@@ -8,7 +8,7 @@ description: >-
 
 本 Skill 用于向创作闭环持续注入**外部真实人类脑洞变量**（破除 AI 创作「AI 味」的唯一解：禁止让 AI 凭空编剧情，必须注入原创构思、拉片拆解或参考优秀作品），根治大模型自由发散时的严重概率坍缩（如默认雨夜、默认大海巨鲸、默认环绕镜头）。
 
-> **资产规模与演进原则（2026/12/27 更新）**：先搭 **`Skill + CLI + 权威语义数据库`**（沉淀访谈、教科书、权威教学 300+ 本书的语义检索库），再持续扩充带提示词拉片视频库（已达 **1,000+ 个视频**）。不单独搭建 MJ 静态单图展示站（整理维护成本高于视频）。
+> **资产规模与演进原则（2026/12/30 更新）**：先搭 **`Skill + CLI + 权威语义数据库`**（沉淀访谈、教科书、权威教学 300+ 本书的语义检索库），再持续扩充带提示词拉片视频库（已达 **1,000+ 个视频**）。不单独搭建 MJ 静态单图展示站（整理维护成本高于视频）。
 
 ## 核心执行闭环（SOP）
 
@@ -19,6 +19,20 @@ description: >-
    - 初筛阶段 **AI 不读取视频画面**，仅读取附带的提示词文本进行低成本处理（消耗不足 1% Token）；
    - 若发现高互动视频，同步采集其评论区高赞神回复，提炼为“一句话猎奇故事种子”追加至 `references/story-seeds.md`（数据依据：`#1993-#1995`）。
 3. 需要离线保存样片时，调用确定性脚本 `yt-dlp`（[yt-dlp/yt-dlp](https://github.com/yt-dlp/yt-dlp)）批量落盘。
+
+### 第 1.5 步：Sakugabooru 免费 API CLI 作画参考直取（零密钥）
+动画参考站 [sakugabooru.com](https://www.sakugabooru.com/) 已由全球爱好者标好**作画技巧、人物、作品标签**并提供免费公开 API。直接调用本 Skill 内置的零依赖脚本 `scripts/sakugabooru_cli.py`：
+```bash
+# 1. 检索精确作画标签（技巧 / 原画师 / 作品）
+python scripts/sakugabooru_cli.py tags --name "impact" --limit 15
+
+# 2. 按标签搜索参考片段元数据与直链
+python scripts/sakugabooru_cli.py search --tags "impact_frames" --limit 5 --out sakuga_hits.json
+
+# 3. 礼貌限速下载单条片段并留存标签 JSON
+python scripts/sakugabooru_cli.py download --id <POST_ID> --out-dir references/sakuga_clips
+```
+**复用闭环**：把下载的参考片段与标签元数据扔给 AI 并说明「我要这种感觉」，AI 即可对齐里面的作画技巧/作品专业术语并迁移复用至提示词（注意先读《审美与质检标准文档》且**严禁“夸夸”捧杀**）。
 
 ### 第 2 步：文本翻译、四维打标与生成本地 HTML 看片看板
 对采集到的 JSON 条目，先由 AI 根据提示词文本自动补齐以下字段：
@@ -47,5 +61,5 @@ python scripts/build_taste_board_html.py --input samples.json --output taste_boa
 - **ego-lite 共享自动化浏览器**：https://lite.ego.app/
 - **yt-dlp 视频下载器**：https://github.com/yt-dlp/yt-dlp
 - **SmartSearch 候选批量检索筛选**：https://github.com/konbakuyomu/smartsearch
-- **Sakugabooru 作画标签库**：https://www.sakugabooru.com/
+- **Sakugabooru 免费 API 作画标签库（已内置 `scripts/sakugabooru_cli.py`）**：https://www.sakugabooru.com/
 - **Tingxing.ai 实战拉片提示词库**：https://tingxing.ai/prompts
