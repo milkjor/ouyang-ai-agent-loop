@@ -1,6 +1,6 @@
 # 模块化 AI Agent Loop 架构与端到端标准作业程序（SOP 手册）
 
-> **编制依据**：基于公开实证语料与多轮项目实战沉淀整理，已增量同步至 **`2026/12/27`**（覆盖 `1,000+` 提示词视频库、`300+` 本权威访谈/教科书语义库方法论与 `48` 个核验原始链接）。
+> **编制依据**：基于公开实证语料与多轮项目实战沉淀整理，已增量同步至 **`2026/12/30`**（覆盖 `1,000+` 提示词视频库、`300+` 本权威访谈/教科书语义库方法论、Sakugabooru 免费 API CLI、`Kling` 官方 PE/Skills 规范与 `50` 个核验原始链接）。
 > **核心工程哲学**：
 > 1. **AI 中枢化 & 执行脚本化**：「AI 就是你的中枢，你只和它交流，其他东西都从 Agent 出去；能自动、脚本化的绝不手动，**脚本能搞定的绝不交给 Agent**。」
 > 2. **「3 + 1」架构升级 → `Skill + CLI + 权威语义数据库`**：普通创意 Skill 敌不过模型惯性，真正有效的是在 Skill 中塞入**教科书级专业指导**并配合可语义检索的权威数据库，采用四部分隔离：**L1（通用流程+无创意教科书，给 Agent 读）→ L2（精确专业术语+展开+短例，用于激活模型参数）→ L3（具体资料库+权威语义检索数据库，默认不主动全量翻读） + `+1` 独立个人“导演风格”审美文档（AI 进场先读，绝不混入前三层）**。
@@ -53,9 +53,9 @@ flowchart TD
 | 模块 ID | 对应可执行 Skill | 标准输入（Input） | 核心外部工具与原始出处 | 标准输出（Output） | 准出质量门禁（Exit Gate） |
 | --- | --- | --- | --- | --- | --- |
 | **Router** | `ouyang-ai-film-router` | 一句话创作意图或项目目录 | `AGENTS.md` / `/swarm`（多集跨集 `@` 对接） | 项目目录结构 + 阶段调度计划 | 目录含 Git 版本控制与清晰资产分层 |
-| **M1** | `ouyang-taste-radar` | 目标平台/赛道关键词 | [monid-ai/monid](https://github.com/monid-ai/monid)、[yt-dlp](https://github.com/yt-dlp/yt-dlp)、[lite.ego.app](https://lite.ego.app/)、[tingxing.ai](https://tingxing.ai/prompts) | 本地 HTML 看片打标页 → 更新 `aesthetic-preferences.md` 与 `story-seeds.md` | 仅保留带提示词样本；人工点亮“喜欢”并反推出具体原语 |
+| **M1** | `ouyang-taste-radar` | 目标平台/赛道关键词 / 作画标签 | [monid-ai/monid](https://github.com/monid-ai/monid)、[sakugabooru.com](https://www.sakugabooru.com/)（内置 `sakugabooru_cli.py`）、[yt-dlp](https://github.com/yt-dlp/yt-dlp)、[lite.ego.app](https://lite.ego.app/)、[tingxing.ai](https://tingxing.ai/prompts) | 本地 HTML 看片打标页 / 作画参考片段 → 更新 `aesthetic-preferences.md` 与 `story-seeds.md` | 仅保留带提示词样本；人工点亮“喜欢”并反推出具体原语与术语 |
 | **M2** | `ouyang-styleboard-previs` | 1~3 张风格种子图 + 角色/场设文字 | [Pinterest](https://www.pinterest.com/)、Midjourney `--p`、GPT Image 2.6、[Three.js](https://threejs.org/)、[Mirage Tesseract](https://github.com/mirage-hq/Tesseract) | `--p` 风格码 + **单张四宫格总表首帧**（或 `Three.js` 调度图 + 分镜图） | 风格板含 ~15 张高赞同风图；多人透视经代码调度图校验无穿模 |
-| **M3** | `ouyang-story-director` | 故事种子 + 首帧图 + `aesthetic-preferences.md` | Gemini Neon/Carbon、[MIT Film Lexicon](https://shea.mit.edu/ramparts/commentaryguides/glossary/filmlexicon.htm)、[百炼指南](https://docs.bailian.console.aliyun.com/zh/model-studio/happywan-video-generation-prompt-guide)、[MiniMax-H3](https://github.com/MiniMax-AI/MiniMax-H3)、[RunningHub](https://www.runninghub.ai) | 四段式高密度故事提示词 → **4s 最难片段试拍片** → **45s 正片** | **4s 试拍 Gate 必过**（画风/打击感对位且无水流杂音）才放行 45s |
+| **M3** | `ouyang-story-director` | 故事种子 + 首帧图 + `aesthetic-preferences.md` | Gemini Carbon/Neon、[Kling PE/Skills](https://klingai.com/document-api/api/get-started/kling-skills)、[MIT Film Lexicon](https://shea.mit.edu/ramparts/commentaryguides/glossary/filmlexicon.htm)、[百炼指南](https://docs.bailian.console.aliyun.com/zh/model-studio/happywan-video-generation-prompt-guide)、[MiniMax-H3](https://github.com/MiniMax-AI/MiniMax-H3)、[RunningHub](https://www.runninghub.ai) | 四段式高密度故事提示词 → **4s 开头试拍片** → **15s 短段/长片** | **4s 试拍 Gate 必过**；遇 45s 发糊退化先做 **15s vs 45s 对照**，降智改短段衔接 |
 | **M4** | `ouyang-frame-qa-surgeon` | 试拍/正片 `.mp4` + 当前提示词 | `build_frame_grid.py`（1fps/12fps 律表）、[mattpocock/skills (`grill-me`)](https://github.com/mattpocock/skills)、[answer-me-with-html](https://github.com/QingYunA/answer-me-with-html) | 抽帧律表拼图 + 问题帧诊断 + **外科手术局部补丁提示词** | 严禁全文重写提示词；仅改动故障时间片与关联引用 |
 | **M5** | （集成于 `frame-qa-surgeon` 终段） | 质检通过片段 + 配乐需求 | [Remotion](https://github.com/remotion-dev/remotion)、[HyperFrames](https://github.com/heygen-com/hyperframes)、[ChatCut](https://chatcut.io/)、[剪映 Skills](https://www.capcut.cn/skills?from=nav)、[MusicDL](https://github.com/CharlesPikachu/musicdl) | `asset-index.json`（顶层素材索引）+ 最终渲染成片 `.mp4` | 所有已读素材完成元数据留档索引，支持跨项目秒级检索 |
 | **M6** | `ouyang-skill-evolver` | 工作会话 A 的 `Conversation ID` | Antigravity `/learn`、Gemini Carbon (High)（创作型 Skill）、GPT-6.3 Astra（工程 CLI）、[mattpocock/skills (`writing-for-agents`)](https://github.com/mattpocock/skills) | 修订后的 `SKILL.md` 或 `aesthetic-preferences.md` | **无记忆干净子代理**对标准考题连续 One-Shot 一次跑通 |
@@ -70,8 +70,10 @@ flowchart TD
   1. **网络防泄露固化**：家庭/工作室配置独立软路由/旁路由（NanoPi R2S / R4S），开启规则分流 + 防 DNS 泄露插件：海外 AI 服务走独享落地 IP（如 [DMIT](https://www.dmit.io/) 洛杉矶节点），国内平台及 **Midjourney 图片加载走直连**（防 Cloudflare 拦截不显图，`#1611`, `#1696`）。
   2. **订阅与生图网关双吃**：闲置 ChatGPT Plus 账号挂载至本地 [Wei-Shaw/sub2api](https://github.com/Wei-Shaw/sub2api) 暴露 `GPT Image 2.6` 生图/改图接口供全局 Agent 调用，本地同时享用 Codex 拆剧本/修工具额度。
   3. **会话上下文预算（400K 硬红线）与主动压缩纪律**：即便 Codex / Claude 支持 1M 上下文，也应**严格限制在 `400K` 以内**（上下文越大注意力越稀释、且阶梯计费更贵；一件事 400K 内做不完说明需拆分而非硬扛自动压缩）。每当子阶段收口、决策已沉淀进「故事圣经」主文档时，立刻手动压缩或 `/clear`；严禁让 Gemini/AGY 执行 `ssh` 等高敏终端指令以免触发额外安全审查狂掉额度。
-  4. **新建影视项目标准开局**：新建项目文件夹 → 初始化 Git 与 `.gitignore` → 创建项目级 `AGENTS.md`，写入四条全局元规则：
+  4. **新建影视项目标准开局**：新建项目文件夹 → 初始化 Git 与 `.gitignore` → 创建项目级 `AGENTS.md`，写入六条全局元规则：
      - **`必须使用精确专业术语`（第一条铁律）**：禁止用模糊大白话掩盖摄影、作画、声学科班专有名词，回复时给出精确术语并顺带一句话点明作用，以精准激活大模型参数。
+     - **`禁止夸夸 / 客观挑错`**：面对明显穿帮、发糊或平庸产出严禁廉价赞美（“太棒了/哇塞”），必须直言缺陷秒数与根因。
+     - **`动手前先读独立《审美与质检标准文档》`**：显式加载 `references/aesthetic-preferences.md` 作为硬性打分标尺，不靠泛泛记忆评判好坏。
      - `遇事不决学名作`：设计镜头、美术与节奏前，优先检索并锚定世界影史/动画史公认名作的具体场次。
      - `先复述目标再执行`：复杂任务前先让 Agent 用大白话复述目标与真正想解决的问题，确认后再动手。
      - `单主创作文档（故事圣经）`：只维护一份核心创作文档持续覆盖更新决策，拒绝碎片化多文档。
@@ -85,9 +87,9 @@ flowchart TD
   - 全网 API 网关：[monid-ai/monid](https://github.com/monid-ai/monid)（`npm install -g @monid-ai/cli` + 加载 `https://monid.ai/SKILL.md`）
   - 视频下载器：[yt-dlp/yt-dlp](https://github.com/yt-dlp/yt-dlp)
   - 共享登录态浏览器：[lite.ego.app](https://lite.ego.app/)
-  - 作画参考检索：[sakugabooru.com](https://www.sakugabooru.com/) ｜ 成品提示词参考：[tingxing.ai/prompts](https://tingxing.ai/prompts)
+  - 作画参考检索（免费 API，已封装 `scripts/sakugabooru_cli.py`）：[sakugabooru.com](https://www.sakugabooru.com/) ｜ 成品提示词参考：[tingxing.ai/prompts](https://tingxing.ai/prompts)
 - **标准流程**：
-  1. **定向采集（只拉带提示词样本）**：由脚本调用 `/monid` 或 `ego-browser` 抓取 X / 小红书 / 抖音 / 社区分享的 AI 视频贴；**硬过滤条件**：无附带提示词的纯炫技视频直接跳过（省去盲猜成本，`#5388`）；同时抓取爆款视频评论区的高赞神回复存入 `story-seeds.md`（`#1993-#1995`）。
+  1. **定向采集（只拉带提示词样本 + Sakugabooru 作画 CLI）**：由脚本调用 `/monid` 或 `ego-browser` 抓取 X / 小红书 / 抖音 / 社区分享的 AI 视频贴；**硬过滤条件**：无附带提示词的纯炫技视频直接跳过（省去盲猜成本）；同时抓取爆款视频评论区的高赞神回复存入 `story-seeds.md`。针对 2D 作画技巧参考，直接运行零依赖 `scripts/sakugabooru_cli.py` 按标签检索/下载参考片段扔给 AI 对齐作画术语。
   2. **零看片低成本初筛**：AI **不读取视频流**（仅消耗不到 1% Token，`#5421-#5428`），直接读取抓回的提示词文本，自动执行：① 非中文提示词译为中文；② 打上媒介、画风、技法（如一镜到底/冲击帧/鱼眼）、模型标签；③ 渲染生成本地交互式 HTML 看片打标页。
   3. **人工每日快刷（15–20 分钟 / 100–200 片）**：在本地网页快速浏览样片与对照提示词，对心仪作品点亮“喜欢”并随手写 1 句主观感想（如“18秒切黑白胶片抽空配乐这一下反差极爽”）。
   4. **AI 反推审美偏好页 + 影史对标迁移五步法 + CLI 语义库检索**（资产规模已达 **1,000+ 提示词视频库 + 300+ 本访谈/教材语义库**，不做静态单图展示站）：
@@ -114,7 +116,7 @@ flowchart TD
 
 ### SOP-03：高密度故事流导演提示词与 `4s → 45s` 分级试拍（对应模块 M3）
 - **数据依据**：`#686`, `#821-#835`, `#2703`, `#4684`, `#4850`, `#4986`, `#4996-#5002`, `#5069-#5077`, `#5093-#5106`, `#5159`, `#5602-#5607`, `#5622-#5635`, `#6361-#6370`
-- **前置工具**：主力撰写模型 **Gemini Neon (High)** 或 **Carbon**、术语源 [MIT Film Lexicon](https://shea.mit.edu/ramparts/commentaryguides/glossary/filmlexicon.htm)、[百炼 CLI](https://docs.bailian.console.aliyun.com/zh/model-studio/happywan-video-generation-prompt-guide) / [即梦 CLI](https://jimeng.jianying.com/ai-tool/install?from_page=system_message&tab=cli) / [RunningHub API](https://www.runninghub.ai)
+- **前置工具**：主力撰写模型 **Gemini Carbon (High)** 或 **Neon (xHigh / High)**、参考 [Kling 官方 PE / Skills 文档](https://klingai.com/document-api/api/get-started/kling-skills)、术语源 [MIT Film Lexicon](https://shea.mit.edu/ramparts/commentaryguides/glossary/filmlexicon.htm)、[百炼 CLI](https://docs.bailian.console.aliyun.com/zh/model-studio/happywan-video-generation-prompt-guide) / [即梦 CLI](https://jimeng.jianying.com/ai-tool/install?from_page=system_message&tab=cli) / [RunningHub API](https://www.runninghub.ai)
 - **标准流程**：
   1. **多模型分工与防偏起手式（重要纠偏）**：先用主对话结合 SOP-01 外部变量与 CLI 语义库召回的精确术语，沉淀进**单份「故事圣经」主文档**；撰稿主力首选 **`Gemini Carbon (High)`**（创作与镜头语言最强，长思考慢但质量最高）或 **`Gemini Neon (xHigh / High)`**（日常均衡，显式指定具体场地防默认雨夜）。**严禁让 GPT-6.3 Astra 写剧情、写分镜画面或终审缩改打戏提示词**（其过度压缩通病会将布光/前中后景/浅景深细节压成几个字吞掉）。T3 工具更适合工程编排，不适合核心连续创作。
   2. **按「四段式高密度故事流」结构化成稿**（全篇采用正向引导，除“无字幕、无水印”外不列负面禁令）：
@@ -130,7 +132,7 @@ flowchart TD
      - 投递 Seedance：先读 [火山方舟官方增强 Skill](https://docs.volcengine.com/docs/ark/ark-document-skills?lang=zh)。
   4. **执行 `4s → 45s` 分级止损 Gate（核心省钱铁律）**：
      - 让 Agent 从全文中**单独抽出技术难度最高的 4 秒**（或 4 秒连切 4 种目标画风），用 `480P` / `H3` 低成本档由脚本自动提交试拍（成本仅几毛钱，`#686`, `#6289-#6290`, `#6364-#6370`）。
-     - **Gate 3 判定**：若 4 秒试拍动作肌无力、画风偏离、出现崩坏杂音或**台词念错**（Kling 4.5 短片实测常见痛点，即梦上虽已降价仍须核验音频，且注意平台二创限制趋严，优先做原创）→ 直接回退改写法；4 秒试拍一击对位 → 脚本正式提交 `45 秒` 完整长片并自动拉回本地。
+     - **Gate 3 判定 & 长时长降智避坑（2026/12/30 实测）**：若 4 秒开头试拍动作肌无力、画风偏离、出现崩坏杂音或**台词念错**（Kling 4.5 短片实测常见痛点，注意平台二创限制趋严，优先做原创）→ 直接回退改写法。**长时长退化排查**：同一套提示词若 **15s 正常而 45s 明显发糊/马赛克（疑长时长算力/路由降级）**，切勿盲目推翻提示词——先做 **`15s vs 45s` 对照实验**，确认降智后优先切回 **15s 短段生成再拼接 / 首尾帧衔接**。
 
 ---
 
@@ -138,6 +140,7 @@ flowchart TD
 - **数据依据**：`#0021-#0026`, `#641-#690`, `#1234`, `#3988-#3993`, `#4024`, `#5245-#5255`, `#5535-#5538`
 - **前置工具**：本地抽帧脚本 `build_frame_grid.py`（FFmpeg / Python）、[mattpocock/skills (`grill-me`)](https://github.com/mattpocock/skills)、[QingYunA/answer-me-with-html](https://github.com/QingYunA/answer-me-with-html)、GPT-6.3 Astra（服务端视频缓存）、[HyperFrames](https://github.com/heygen-com/hyperframes) / [Remotion](https://github.com/remotion-dev/remotion) / [ChatCut](https://chatcut.io/)
 - **标准流程**：
+  0. **质检前置双铁律**：先加载独立《审美与质检标准文档》（`references/aesthetic-preferences.md`）作为硬性打分标尺，并**显式禁止“夸夸 / 捧杀”**，客观挑出瑕疵秒数与根因。
   1. **极低 Token 视觉自检（双模式）**：
      - **通看拉片 / 常规粗检（1fps，~1000 Token）**：运行 `build_frame_grid.py --fps 1` 将全片每秒抽 1 帧合成为单张带时间戳的网格大图喂给 Agent，一次看清全片连贯性与崩坏秒数。
      - **核心细节与打戏律表精检（0.3s/帧 或 12fps）**：对关键细节段按 **0.3s 间隔（`--fps 3.33`）**、或对高速打斗/转场异常的 2~3 秒区间运行 `build_frame_grid.py --fps 12 --start X --duration 3` 生成**日式动画律表拼图**；并同步听审检查对白是否念错。也可在 GPT-6.3 Astra API 环境中单次上传原片利用服务端 100% 缓存核查（但不让其重写提示词）。
@@ -147,7 +150,7 @@ flowchart TD
      - 若属提示词局部失效：下达硬指令**「仅允许外科手术式修改第 X–Y 秒对应段落及其上下文引用锚点，严禁重写其余已验证通过的段落」**（`#641-#643`, `#662-#663`, `#677`），回送 SOP-03 局部重出。
   4. **顶层素材留档索引与代码成片**：
      - 凡经模型读取或质检通过的视频片段，立即将片段路径、时长、景别、动作摘要写入项目顶层 `asset-index.json`（`#3988-#3993`）；
-     - 动效包装与字幕交由 [HyperFrames](https://github.com/heygen-com/hyperframes) 或 [Remotion](https://github.com/remotion-dev/remotion) 生成带时间线区块的网页预览，多轨成片联动 [ChatCut](https://chatcut.io/) / [剪映官方 Skills](https://www.capcut.cn/skills?from=nav) / [DaVinci Resolve MCP](https://github.com/samuelgursky/davinci-resolve-mcp)。
+     - 动效包装与字幕交由 [HyperFrames](https://github.com/heygen-com/hyperframes) 或 [Remotion](https://github.com/remotion-dev/remotion) 生成带时间线区块的网页预览；**自动剪辑横向实测表明三大主力模型无本质差距，工具层面 [ChatCut](https://chatcut.io/) 体验最好用**，可联动 [ChatCut](https://chatcut.io/) / [剪映官方 Skills](https://www.capcut.cn/skills?from=nav) / [DaVinci Resolve MCP](https://github.com/samuelgursky/davinci-resolve-mcp)。
 
 ---
 
