@@ -9,6 +9,10 @@ description: >-
 本 Skill 实现核心人机质检与后期闭环：
 > *“试片完，AI 抽帧拼一张图读进上下文自检，你自己看一遍，进入 `/grill-me` 对齐需求，只做外科手术式局部修改，通过后留档建顶层索引并交代码/MCP 成片。”*
 
+## 0. 质检前置双铁律（禁止夸夸 + 先读标准文档）
+1. **显式禁止“夸夸 / 捧杀”**：AI 极易面对明显穿帮或发糊视频给出“太棒了/哇塞”的廉价赞美。质检汇报必须**以客观挑错为唯一目标**，直接列出问题秒数、缺陷类型与可验证改进项。
+2. **动手评审前先读《审美与质检标准文档》**：AI 缺乏标准时就会乱夸。启动质检前必须显式加载 `references/aesthetic-preferences.md` 作为硬性打分标尺，不依赖泛泛记忆。
+
 ## 1. 极低 Token 视觉抽帧自检（双模式）
 
 避免在不支持服务端缓存的客户端中反复直接上传大体积视频消耗几十 G 流量（`#4024`, `#4256-#4259`）。优先运行内置抽帧拼图脚本：
@@ -41,7 +45,8 @@ description: >-
 
 - **硬约束**：如果是提示词局部段落导致的问题，**严禁让 AI 重新生成整篇提示词**（全文重写极易引发随机漂移，把原本正常的镜头搞崩）。
 - **标准动作**：
-  - **文字层外科手术**：精准定位出错的时间片句子及其前后引用锚点，仅做最小化原地替换（`edit_file` 局部补丁），其余已验证段落一字不动。
+  - **长时长降智排查（Kling 4.5 实测红线）**：若 **45s 长视频出现发糊、马赛克观感或明显退化**，切勿急着推翻提示词！先用**完全同一套提示词做 `15s vs 45s` 对照实验**排查平台长时长算力/路由降级；确认降智后改用 **15s 短段生成再拼接 / 首尾帧衔接**。
+- **文字层外科手术**：精准定位出错的时间片句子及其前后引用锚点，仅做最小化原地替换（`edit_file` 局部补丁），其余已验证段落一字不动。
   - **画面层帧级替换**：若整条视频95%完美仅单帧崩坏，抽出该帧用 `GPT Image 2.6` 修复后贴回或作为局部重绘参考帧（Wan 3.0 支持 2 秒级局部编辑，`#4529`）。
 
 ## 4. 顶层素材留档索引与代码/MCP 自动化成片
@@ -53,4 +58,4 @@ description: >-
    ```
 2. **零手动代码剪辑与多端联动路由**：
    - **强视觉动效 / MG 包装 / 科普动画**：优先用 [HeyGen HyperFrames](https://github.com/heygen-com/hyperframes)（内置数百现成动效组件）或 [Remotion](https://github.com/remotion-dev/remotion)（React + SVG + Python 合成音效），在网页预览中标出时间线区块，创作者只需口述“第 X 秒第 Y 区块节奏微调”即可由 AI 改代码重出。
-   - **叙事成片 / 口播精剪 / 调色混音**：“一份素材三端联动”——通过 [ChatCut](https://chatcut.io/) MCP、[剪映（CapCut）官方 Skills](https://www.capcut.cn/skills?from=nav)、[DaVinci Resolve MCP](https://github.com/samuelgursky/davinci-resolve-mcp) 与即梦本地画布自动完成粗剪、花字与成片导出；候选 BGM 可配合 [CharlesPikachu/musicdl](https://github.com/CharlesPikachu/musicdl) 批量拉取初筛。
+   - **叙事成片 / 口播精剪 / 调色混音**：横向实测三大主力模型做自动剪辑无本质差距，工具层面 **[ChatCut](https://chatcut.io/) 体验最好用**；支持通过 [ChatCut](https://chatcut.io/) MCP、[剪映（CapCut）官方 Skills](https://www.capcut.cn/skills?from=nav)、[DaVinci Resolve MCP](https://github.com/samuelgursky/davinci-resolve-mcp) 与即梦本地画布联动完成粗剪、花字与成片导出；候选 BGM 可配合 [CharlesPikachu/musicdl](https://github.com/CharlesPikachu/musicdl) 批量拉取初筛。
