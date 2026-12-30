@@ -58,4 +58,5 @@ description: >-
    ```
 2. **零手动代码剪辑与多端联动路由**：
    - **强视觉动效 / MG 包装 / 科普动画**：优先用 [HeyGen HyperFrames](https://github.com/heygen-com/hyperframes)（内置数百现成动效组件）或 [Remotion](https://github.com/remotion-dev/remotion)（React + SVG + Python 合成音效），在网页预览中标出时间线区块，创作者只需口述“第 X 秒第 Y 区块节奏微调”即可由 AI 改代码重出。
-   - **叙事成片 / 口播精剪 / 调色混音**：横向实测三大主力模型做自动剪辑无本质差距，工具层面 **[ChatCut](https://chatcut.io/) 体验最好用**；支持通过 [ChatCut](https://chatcut.io/) MCP、[剪映（CapCut）官方 Skills](https://www.capcut.cn/skills?from=nav)、[DaVinci Resolve MCP](https://github.com/samuelgursky/davinci-resolve-mcp) 与即梦本地画布联动完成粗剪、花字与成片导出；候选 BGM 可配合 [CharlesPikachu/musicdl](https://github.com/CharlesPikachu/musicdl) 批量拉取初筛。
+   - **叙事成片 / 口播精剪 / 调色混音**：横向实测三大主力模型做自动剪辑无本质差距，且**工程型模型（GPT）搭配剪辑工具链执行又快又稳**；工具层面 **[ChatCut](https://chatcut.io/) 体验最好用**。支持通过 [ChatCut](https://chatcut.io/) MCP、[剪映（CapCut）官方 Skills](https://www.capcut.cn/skills?from=nav)、[DaVinci Resolve MCP](https://github.com/samuelgursky/davinci-resolve-mcp) 与即梦本地画布联动完成粗剪、花字与成片导出；候选 BGM 可配合 [CharlesPikachu/musicdl](https://github.com/CharlesPikachu/musicdl) 批量拉取初筛。
+   - **自动剪辑后置「审片补素材」闭环（2026/12/30 端到端实测）**：自动生成的短片经 AI 剪成完整成片（如 89s 竖屏测试）后，常见短板是**过渡/填充镜头（B-roll）不足**。流程上需预留：**粗剪成片审看 → 列出缺失过渡/情绪空镜清单 → 定向补拍/调用素材库填充 → 二次精剪定稿**。
