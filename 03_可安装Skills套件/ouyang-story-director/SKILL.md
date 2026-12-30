@@ -42,7 +42,7 @@ description: >-
 
 | 目标方向 | 首选视频模型与通道 | 强制编译/提交规范 |
 | --- | --- | --- |
-| **2D 剧场版动画 / 跨媒介 / 短段直出** | **Kling 4.5**（RunningHub API / 即梦 / 官方） | 参考 [Kling 官方 PE / Skills 文档](https://klingai.com/document-api/api/get-started/kling-skills)。先抽全片**最难的 4 秒开头或 4 秒切 4 画风（强提示词可 1s 切 2D/3D/真人）**跑试拍。**长时长降智避坑实测（2026/12/30）**：同提示词下 **15s 质感正常而 45s 易明显发糊/退化（疑长时长算力/路由降级）**；排查时先做 **15s vs 45s 对照实验**（别盲目自我怀疑提示词），遇降智优先切回 **15s 短段生成再拼接 / 首尾帧衔接**。另留意短片**台词念错**痛点及平台**二创限制趋严**（优先做原创）。 |
+| **2D 剧场版动画 / 跨媒介 / 短段直出** | **Kling 4.5**（RunningHub API / 即梦 / 官方） | 参考 [Kling 官方 PE / Skills 文档](https://klingai.com/document-api/api/get-started/kling-skills)。**4–5s 探针优先（2026/12/30 复测）**：先抽最难的 **4–5 秒开头/高难动作**跑探针（稳定度显著优于 45s 直出；亦支持强提示词 1s 切 2D/3D/真人）。**长时长降智避坑**：同提示词下 **15s 正常而 45s 易明显发糊/退化**；排查时先做 **15s vs 45s 对照实验**，遇降智优先切回 **15s 短段生成再拼接 / 首尾帧衔接**。**多参 & 平台端差异提醒**：即梦「多参」模式仍可能强锚定/退回首帧（需按四宫格/短段兜底）；不同平台端在可生成性与水印策略上存在差异，遇拦截可按合规需求对照官方端验证。另留意短片**台词念错**痛点及平台**二创限制趋严**（优先做原创）。 |
 | **低成本 2D 动画一致性验证** | **Wan 3.0**（**必须走阿里云百炼 CLI**） | 先读 [百炼官方提示词指南](https://docs.bailian.console.aliyun.com/zh/model-studio/happywan-video-generation-prompt-guide)，**必须在百炼 CLI 中关闭“提示词自动优化”**（切勿在即梦网页调 Wan 3.0，会被强改提示词变廉价番）。 |
 | **真人实拍 / 重工业 3D CG** | **Seedance 2.5** 或 **Kling 4.5** | 调 Seedance 前先读 [火山方舟官方增强 Skill](https://docs.volcengine.com/docs/ark/ark-document-skills?lang=zh)；抽卡时若听到异常水流杂音立即废片重抽。 |
 | **1 毛钱极速走位动态预演** | **MiniMax H3**（[RunningHub 海外站](https://www.runninghub.ai) ≥3 并发） | 先用官方 [MiniMax-AI/MiniMax-H3 (`h3-prompt-writing`)](https://github.com/MiniMax-AI/MiniMax-H3) 编译后再通过 API 批量提交。 |
@@ -60,6 +60,7 @@ description: >-
 ## 原始信息源出处
 - **Kling 官方 PE / Skills 文档**：https://klingai.com/document-api/api/get-started/kling-skills
 - **Sakugabooru 免费 API 动画作画库（配合 `ouyang-taste-radar/scripts/sakugabooru_cli.py`）**：https://www.sakugabooru.com/
+- **Eyecannndy 影视运镜与视觉技法参考库**：https://eyecannndy.com/
 - **MIT 电影视听词典**：https://shea.mit.edu/ramparts/commentaryguides/glossary/filmlexicon.htm
 - **阿里云百炼视频提示词官方指南**：https://docs.bailian.console.aliyun.com/zh/model-studio/happywan-video-generation-prompt-guide
 - **火山方舟 Ark 官方文档 Skills**：https://docs.volcengine.com/docs/ark/ark-document-skills?lang=zh
