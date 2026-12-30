@@ -1,7 +1,7 @@
 ---
 name: ouyang-ai-film-router
 description: >-
-  AI 影视与动画创作总控路由 Skill（源自截至 2026/12/30 晚间增量实证沉淀，覆盖 1,000+ 提示词视频与 300+ 本教科书/访谈语义库方法论）。当用户希望开启 AI 短片/番剧/漫剧/MG 动画项目、不确定该调用哪个创作模块、需要初始化项目 AGENTS.md 规范，或需要协调“拉片脑洞→风格板预演→高密度故事提示词→4s试拍→抽帧律表自检→代码成片→Skill沉淀”全链路 Agent Loop 时使用。
+  AI 影视与动画创作总控路由 Skill（源自截至 2026/12/31 凌晨增量实证沉淀，共 7 个高内聚模块化 Skills，覆盖 1,000+ 提示词视频、300+ 本教科书/访谈语义库与反重力 Gemini 5 层反惯性纠偏方案）。当用户希望开启 AI 短片/番剧/漫剧/MG 动画项目、不确定该调用哪个创作模块、遇到 Gemini/反重力创作惯性跑偏、需要初始化项目 AGENTS.md 规范，或需要协调全链路 Agent Loop 时使用。
 ---
 
 # Ouyang AI Film Router（AI 影视创作总控路由）
@@ -30,7 +30,8 @@ description: >-
 | **2. 定画风 / 锁人设 / 算复杂空间站位** | `ouyang-styleboard-previs` | Pinterest 15 图建 MJ `--p` 风格板 + 单图四宫格资产首帧 / `Three.js` 俯视调度图 |
 | **3. 写视频提示词 / 4s→45s 分级试拍** | `ouyang-story-director` | 「概要+守恒锚点+声画统筹+松紧故事正文」提示词 → **必过 4 秒最难片段试拍 Gate** 后再出 45 秒 |
 | **4. 样片质检 / 局部修崩坏 / 代码剪辑成片** | `ouyang-frame-qa-surgeon` | `1fps/12fps` 抽帧律表自检 + `/grill-me` 对齐 + **外科手术局部改词** + 顶层素材索引与代码成片 |
-| **5. 流程踩坑复盘 / 升级沉淀 Skill** | `ouyang-skill-evolver` | **AB 双会话物理隔离**（传对话 ID 跑 `/learn`）+ 无记忆干净子代理 One-Shot 回归盲测 |
+| **5. 流程踩坑复盘 / 升级沉淀 Skill** | `ouyang-skill-evolver` | **改前 Git 备份 + AB 双会话物理隔离**（传对话 ID 跑 `/learn`）+ 无记忆干净子代理 One-Shot 回归盲测 |
+| **6. Gemini/反重力惯性跑偏（有圣经仍偏）** | `ouyang-anti-inertia-breaker` | **M7 · 5 层反惯性纠偏器**：跨模型「对话 ID」对抗审校输出完整纠偏文档回喂 + 外部变量 + 精确术语 + 禁夸夸/标准文档 + 400K 卫生 |
 
 ## 2. 新项目一键初始化步骤
 
