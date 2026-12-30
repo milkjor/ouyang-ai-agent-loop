@@ -1,7 +1,7 @@
 ---
 name: ouyang-ai-film-router
 description: >-
-  AI 影视与动画创作总控路由 Skill（源自截至 2026/12/30 增量实证沉淀，覆盖 1,000+ 提示词视频与 300+ 本教科书/访谈语义库方法论）。当用户希望开启 AI 短片/番剧/漫剧/MG 动画项目、不确定该调用哪个创作模块、需要初始化项目 AGENTS.md 规范，或需要协调“拉片脑洞→风格板预演→高密度故事提示词→4s试拍→抽帧律表自检→代码成片→Skill沉淀”全链路 Agent Loop 时使用。
+  AI 影视与动画创作总控路由 Skill（源自截至 2026/12/30 晚间增量实证沉淀，覆盖 1,000+ 提示词视频与 300+ 本教科书/访谈语义库方法论）。当用户希望开启 AI 短片/番剧/漫剧/MG 动画项目、不确定该调用哪个创作模块、需要初始化项目 AGENTS.md 规范，或需要协调“拉片脑洞→风格板预演→高密度故事提示词→4s试拍→抽帧律表自检→代码成片→Skill沉淀”全链路 Agent Loop 时使用。
 ---
 
 # Ouyang AI Film Router（AI 影视创作总控路由）
@@ -60,7 +60,7 @@ description: >-
 - **多模型优势互补分工（实测纠偏）**：
   - **创作、镜头语言与创作型 Skill 首选：`Gemini Carbon (High)`**：长思考慢但构思、视听语言与专业知识密度远强于 Astra。
   - **日常主力均衡与极简 `--p` 提示词：`Gemini Neon (xHigh / High)`**：输出优雅可读，需显式指定具体场景防默认「雨夜」。
-  - **工程 CLI 与严格执行既有 Skill：`GPT-6.3 Astra / Codex`**：精炼高效是工程优势；**严禁让 Astra 写剧情、写分镜画面或重构/精简创作型 Skill**（存在严重过度压缩通病，会将带布光/前中后景/浅景深的完整设定压成几个字并吞掉专业知识；且未指定意象时易默认「大海与巨鲸」/「雨夜」套路）。
+  - **工程 CLI、自动剪辑执行与严格跑既有 Skill：`GPT-6.3 Astra / Codex`**：精炼高效是工程优势（**搭配剪辑工具链执行自动剪辑既快又稳**）；**严禁让 Astra 写剧情、写分镜画面或重构/精简创作型 Skill**（存在严重过度压缩通病，会将带布光/前中后景/浅景深的完整设定压成几个字并吞掉专业知识；且未指定意象时易默认「大海与巨鲸」/「雨夜」套路）。
   - **T3 工具定位**：更适合工程编排，不适合核心连续创作。
   - **早期脑洞碰撞与快速原型**：`Claude Opus 5.5`（交互快，但须配干净子代理核查防跳步）。
 
@@ -70,5 +70,6 @@ description: >-
 - **需求对齐与软件工程四步链（`grill-me` → `to-spec` → `to-tickets` → `implement`）**：[mattpocock/skills](https://github.com/mattpocock/skills)
 - **多智能体编排参考**：[code-yeongyu/oh-my-openagent](https://github.com/code-yeongyu/oh-my-openagent) ｜ [pingdotgg/t3code](https://github.com/pingdotgg/t3code)
 - **Kling 官方 PE / Skills 文档**：https://klingai.com/document-api/api/get-started/kling-skills
-- **Sakugabooru 免费 API 动画作画参考库（已封装 `sakugabooru_cli.py`）**：https://www.sakugabooru.com/
+- **Sakugabooru 免费 API 动画作画参考库（已封装 `sakugabooru_cli.py`，API-first 按需检索）**：https://www.sakugabooru.com/
+- **Eyecannndy 影视运镜与视觉技法参考库**：https://eyecannndy.com/
 - **订阅转生图 API 中转网关**：[Wei-Shaw/sub2api](https://github.com/Wei-Shaw/sub2api)
