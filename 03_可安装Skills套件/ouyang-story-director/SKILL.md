@@ -7,7 +7,7 @@ description: >-
 # Ouyang Story Director（模块 M3：高密度故事流导演与分级试拍）
 
 本 Skill 严格遵循「3 + 1」分层升级架构（`Skill + CLI + 权威语义数据库`）：
-- **进场先读**：AI 动笔前第一步必须先读取独立《审美与质检标准文档》（导演风格页）[aesthetic-preferences.md](./references/aesthetic-preferences.md)，并显式遵守**「禁止夸夸 / 客观挑错」**原则；
+- **进场先读**：AI 动笔前第一步必须先读取独立《审美与质检标准文档》（导演风格页）[aesthetic-preferences.md](./references/aesthetic-preferences.md)，并显式遵守**「禁止夸夸 / 客观挑错」**原则；若单靠《故事圣经》仍出现创作惯性/跑偏，立即切换调用 **`ouyang-anti-inertia-breaker`（M7）**，用**跨模型「对话 ID」审校法**纠偏后再回喂执行；
 - **语义召回术语激活参数**：用户只给大概方向时，先通过语义搜索从本地权威术语库召回精确专业术语候选，再用精确术语激活大模型参数（避免只写模糊大词“电影感”陷入模型惯性）；
 - **单主创作文档 & 先复述目标**：核心剧情与导演决策统一在**单个主对话**、围绕**一份核心创作文档（故事圣经）**推进；复杂写作前先用大白话复述确认目标与痛点再落笔；
 - **第三层资料库按需调用**：[golden-story-prompts.md](./references/golden-story-prompts.md)（6 篇完整标杆长文）**默认不主动全量翻读**，仅在对齐特定体裁结构或抽查示范时按需查阅。
