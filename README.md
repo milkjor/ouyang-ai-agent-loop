@@ -4,7 +4,7 @@
 # Ouyang AI Agent Loop 套件：使用场景与实操方法手册（v1.0）
 
 > **适用环境**：Google Antigravity (AGY) / Claude Code / Codex / Cursor 等支持 `.agents/skills/` 规范的 AI Agent 工作台。
-> **数据更新基准**：已增量同步至 **`2026/12/30`**（覆盖 **`Skill + CLI + 权威语义数据库`**、**Sakugabooru 免费 API CLI**、**Kling 官方 PE / Skills 文档与 15s vs 45s 降智实测**、**「禁止夸夸」+《审美与质检标准文档》先读铁律**、ChatCut 自动剪辑实测、400K 上下文红线、单主创作文档原则与 Carbon/Neon/Astra 模型分工）。
+> **数据更新基准**：已增量同步至 **`2026/12/30 晚间增量`**（覆盖 **`Skill + CLI + 权威语义数据库`**、**Sakugabooru API-first CLI**、**[eyecannndy.com](https://eyecannndy.com/) 运镜技法库**、**Kling 官方 PE / Skills 文档与 4–5s 探针 / 15s vs 45s 降智实测**、**即梦多参首帧锚定与多 `--p` 码警示**、**改 Skill 先备份防长会话炸库**、**「禁止夸夸」+《审美与质检标准文档》先读铁律**、**GPT+ChatCut 自动剪辑与补 B-roll 闭环**）。
 > **当前状态**：本套 6 个模块化 Skills 可通过根目录一键安装脚本 [install_skills.ps1](./install_skills.ps1) 部署至 `~/.agents/skills/`，并提供精简脱敏的公开套件包 `Ouyang_AI_Agent_Loop_Skills_Kit_v1.0.zip`。
 
 ---
@@ -129,14 +129,14 @@ python update_asset_index.py --index asset-index.json --search "冲击帧"
    无上下文子代理做创作极易受惯性影响产出浓重「AI 味」，并发 Swarm/子代理只用于批量工程/检索/核验；同时即便模型支持 1M 上下文，也应**控制在 400K 以内**并维持**单份核心创作文档（故事圣经）**，阶段收口即主动压缩/`/clear`。
 4. **为什么启动复杂任务前先发“防偏起手式”？**
    先发：*「先别动手。用你自己的话、用大白话复述一遍，你认为我的目标是什么、我真正想解决的问题是什么。看完再执行。」*可显著降低理解偏差与提前停工。
-5. **为什么不能在干活的同一个长对话里顺手改 Skill？**
-   长对话存在上下文腐烂与隐性记忆；务必复制对话 ID，新开干净会话 B 跑 `/learn` 修订，再派**无记忆干净子代理**做 One-Shot 盲测通过才合入。
-6. **为什么 Midjourney 图片经常加载不出来、搜图总跑偏？**
-   代理节点触发 Cloudflare 拦截时把 MJ 设为**直连**即可；挂 `--p` 后坚持**极简提示词**（有时 `--p` + 几个字即可）；让 Agent 去 MJ 搜图时注意模型审美偏置，显式加上排除约束（如“不要西方人面孔”）。
+5. **为什么不能在超长对话里贪重置原地反复改 Skill？**
+   实测原地携带并反复覆盖修改极易把 Skill 改炸！每次改动核心 `SKILL.md` 前**必须先做 Git / 快照备份**；复制对话 ID，新开干净会话 B 跑 `/learn` 修订，再派**无记忆干净子代理**做 One-Shot 盲测通过才合入。
+6. **为什么 Midjourney 图片经常加载不出来、搜图总跑偏、多 `--p` 码别乱叠？**
+   代理节点触发 Cloudflare 拦截时把 MJ 设为**直连**即可；挂 `--p` 后坚持**极简提示词**（有时 `--p` + 几个字即可）；避免无意义叠加多个 `--p` 码稀释核心风格权重；让 Agent 去 MJ 搜图时注意模型审美偏置，显式加上排除约束（如“不要西方人面孔”）。
 7. **为什么普通创意 Skill 越写越没用？如何设计「3 + 1」+ `CLI + 语义数据库`？**
    普通创意 Skill 敌不过大模型惯性，真正有效的是把 **300+ 本访谈/教材级专业知识**沉淀为 `Skill + CLI + 语义数据库`：`L1` 通用流程+无创意教科书（给 Agent 读）→ `L2` 精确专业术语+展开+短例（激活模型参数；**`AGENTS.md` 第一条铁律：必须使用精确术语**）→ `L3` 具体资料库+语义检索库（默认不主动全量翻读） + **`+1` 独立个人“导演风格”文档（AI 进场先读）**。
-8. **Kling 4.5 长时长降智排查与自动剪辑工具实测（2026/12/30）**：
-   参考 [Kling 官方 PE / Skills 文档](https://klingai.com/document-api/api/get-started/kling-skills)。实测同一提示词下 **15s 质感正常而 45s 易明显发糊/退化（疑长时长算力/路由降级）**，遇降智**先做 `15s vs 45s` 对照实验**并优先切回 **15s 短段生成再拼接**；先做 4s 开头试拍，成片核验台词发音并留意平台二创限制。拉片通看 **1fps** 足够，关键细节段加密至 **0.3s/帧（`--fps 3.33`）或 12fps 动画律表**。自动剪辑方面，三大主力模型无本质差距，工具层面 **ChatCut 体验最好用**。
+8. **Kling 4.5 探针策略、即梦多参踩坑与自动剪辑补 B-roll（2026/12/30 晚间）**：
+   参考 [Kling 官方 PE / Skills 文档](https://klingai.com/document-api/api/get-started/kling-skills)。**4–5s 探针稳定度显著优于 45s 直出**；同一提示词下 **15s 正常而 45s 易发糊/退化**，遇降智**先做 `15s vs 45s` 对照实验**并优先切回 **15s 短段拼接**；即梦「多参」模式仍可能强锚定/退回首帧，需保留四宫格/短段兜底；不同平台端在可生成性与水印策略上存在差异。有开放 API 的参考站坚持 **API-first 封装 CLI 按需调用**（勿盲目全量爬库）。自动剪辑方面，三大主力模型无本质差距，**工程型模型（GPT）搭工具链既快又稳，工具首选 ChatCut**，并预留「审片后补过渡/填充素材（B-roll）」闭环。
 9. **为什么必须「禁止夸夸」+「动手前先读独立《审美与质检标准文档》」？**
    AI 面对穿帮视频仍爱捧杀（“太棒了/哇塞”），往往是因为缺乏显式打分标准且依赖泛泛记忆。务必在 `AGENTS.md` 与质检流程中显式禁止夸夸、要求客观挑错，并强制动手前先读 `references/aesthetic-preferences.md`。
 
@@ -146,7 +146,7 @@ python update_asset_index.py --index asset-index.json --search "冲击帧"
 
 - **Agent Skills 与编排**：[mattpocock/skills](https://github.com/mattpocock/skills) ｜ [QingYunA/answer-me-with-html](https://github.com/QingYunA/answer-me-with-html) ｜ [jtydhr88/screenwriting-skills](https://github.com/jtydhr88/screenwriting-skills) ｜ [code-yeongyu/oh-my-openagent](https://github.com/code-yeongyu/oh-my-openagent) ｜ [skills.sh](https://www.skills.sh/)
 - **采集与自动化**：[monid-ai/monid](https://github.com/monid-ai/monid) ｜ [lite.ego.app](https://lite.ego.app/) ｜ [yt-dlp](https://github.com/yt-dlp/yt-dlp) ｜ [konbakuyomu/smartsearch](https://github.com/konbakuyomu/smartsearch) ｜ [飞书 CLI](https://www.feishu.cn/feishu-cli)
-- **视频模型与视听词典**：[Kling 官方 PE / Skills](https://klingai.com/document-api/api/get-started/kling-skills) ｜ [MIT Film Lexicon](https://shea.mit.edu/ramparts/commentaryguides/glossary/filmlexicon.htm) ｜ [Sakugabooru（已内置 CLI）](https://www.sakugabooru.com/) ｜ [Tingxing.ai 提示词库](https://tingxing.ai/prompts) ｜ [百炼提示词指南](https://docs.bailian.console.aliyun.com/zh/model-studio/happywan-video-generation-prompt-guide) ｜ [火山方舟 Skills](https://docs.volcengine.com/docs/ark/ark-document-skills?lang=zh) ｜ [MiniMax-H3](https://github.com/MiniMax-AI/MiniMax-H3) ｜ [RunningHub](https://www.runninghub.ai)
+- **视频模型与视听词典**：[Kling 官方 PE / Skills](https://klingai.com/document-api/api/get-started/kling-skills) ｜ [Eyecannndy 运镜技法库](https://eyecannndy.com/) ｜ [MIT Film Lexicon](https://shea.mit.edu/ramparts/commentaryguides/glossary/filmlexicon.htm) ｜ [Sakugabooru（已内置 CLI）](https://www.sakugabooru.com/) ｜ [Tingxing.ai 提示词库](https://tingxing.ai/prompts) ｜ [百炼提示词指南](https://docs.bailian.console.aliyun.com/zh/model-studio/happywan-video-generation-prompt-guide) ｜ [火山方舟 Skills](https://docs.volcengine.com/docs/ark/ark-document-skills?lang=zh) ｜ [MiniMax-H3](https://github.com/MiniMax-AI/MiniMax-H3) ｜ [RunningHub](https://www.runninghub.ai)
 - **空间预演与代码剪辑**：[Three.js](https://threejs.org/) ｜ [MadGeniusPrevis](https://www.madgeniusprevis.com/app) ｜ [Mirage Tesseract](https://github.com/mirage-hq/Tesseract) ｜ [Remotion](https://github.com/remotion-dev/remotion) ｜ [HyperFrames](https://github.com/heygen-com/hyperframes) ｜ [ChatCut](https://chatcut.io/) ｜ [剪映 Skills](https://www.capcut.cn/skills?from=nav) ｜ [DaVinci Resolve MCP](https://github.com/samuelgursky/davinci-resolve-mcp) ｜ [MusicDL](https://github.com/CharlesPikachu/musicdl)
 - **算力中转网关**：[Wei-Shaw/sub2api](https://github.com/Wei-Shaw/sub2api) ｜ [pingdotgg/t3code](https://github.com/pingdotgg/t3code)
 

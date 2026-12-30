@@ -148,7 +148,7 @@
   <main>
     <div class="hero" id="overview">
       <h1>Ouyang AI Agent Loop 使用场景与实操手册</h1>
-      <p>基于实证工作流沉淀（已增量同步至 <code>2026/12/30</code>，涵盖 <b>Skill + CLI + 权威语义数据库</b>、<b>Sakugabooru 免费 API CLI</b>、<b>Kling 官方 PE/Skills</b>、<b>「禁止夸夸」标准文档契约</b> 与 <b>1,000+</b> 视频 / <b>300+</b> 教科书方法论）→ 封装为 <b>6 套可即插即用的模块化 Skills + 6 个 Python 自动化脚本</b>。</p>
+      <p>基于实证工作流沉淀（已增量同步至 <code>2026/12/30 晚间增量</code>，涵盖 <b>Skill + CLI + 语义库</b>、<b>Sakugabooru API-first CLI</b>、<b>eyecannndy.com 运镜技法库</b>、<b>Kling PE/Skills</b>、<b>改 Skill 先备份</b> 与 <b>GPT+ChatCut 自动剪辑补 B-roll</b>）→ 封装为 <b>6 套可即插即用的模块化 Skills + 6 个 Python 自动化脚本</b>。</p>
       <div class="stats">
         <div class="stat"><div class="num">1,000+ 视频</div><div class="lbl">提示词视频库 + Sakugabooru CLI</div></div>
         <div class="stat"><div class="num">3+1 · CLI</div><div class="lbl">教科书/术语/语义库 + 独立标准页</div></div>
@@ -286,10 +286,10 @@ python update_asset_index.py --index asset-index.json --search "冲击帧"<butto
       <div class="callout"><b>红线 1 · 禁止在即梦网页调 Wan 3.0：</b>即梦会强改你的提示词导致退化为廉价 2D 番；跑 Wan 3.0 务必使用<b>阿里云百炼 CLI 并关闭提示词自动优化</b>。</div>
       <div class="callout"><b>红线 2 · 模型分工纠偏：严禁让 GPT-6.3 Astra 写剧情、分镜或精简创作型 Skill（2026/12/27）：</b>Astra 过度压缩会把布光/景深/前中后景压成几个字吞掉知识，它<b>只适合工程 CLI 与执行既有 Skill</b>；创作、镜头语言与创作型 Skill 首选 <b>Gemini Carbon (High)</b>，日常均衡可选 <b>Gemini Neon (xHigh/High)</b>（显式指定场景防默认“雨夜”）。</div>
       <div class="callout"><b>红线 3 · 双轨分流 + 400K 红线 + 单主创作文档：</b>核心创作必须在<b>单个主对话</b>围绕<b>一份核心创作文档（故事圣经）</b>推进（防无上下文子代理产生“AI 味”），批量工程/检索走 Swarm；上下文控制在 <b>400K 以内</b>，阶段收口主动压缩。</div>
-      <div class="callout"><b>红线 4 · 先复述目标再执行 + AB 双会话改 Skill：</b>复杂任务前先让 Agent 用大白话复述目标与痛点再动手；改 Skill 必须复制会话 A ID 到干净会话 B 跑 <code>/learn</code>，并通过<b>无记忆干净子代理 One-Shot 盲测</b>。</div>
+      <div class="callout"><b>红线 4 · 改 Skill 前必备份 + AB 双会话防炸库：</b>严禁贪重置在超长会话中原地反复覆盖修改核心 Skill（实测易改炸！）；改前必做 Git/快照备份，复制会话 A ID 到干净会话 B 跑 <code>/learn</code> 并通过<b>无记忆干净子代理 One-Shot 盲测</b>。</div>
       <div class="callout"><b>红线 5 · 升级「3 + 1」+ <code>Skill + CLI + 权威语义数据库</code>：</b>把 300+ 本访谈/教材沉淀进语义库，<code>AGENTS.md</code> 第一条铁律要求<b>必须使用精确专业术语</b>激活模型参数；个人“导演风格”文档完全独立，AI 进场先读。</div>
-      <div class="callout"><b>红线 6 · Kling 4.5 长时长降智排查 & MJ 极简避坑（2026/12/30）：</b>同提示词下 <b>15s 正常而 45s 易发糊/马赛克（疑算力路由降级）</b>，排查先做 <b>15s vs 45s 对照实验</b>，降智切回 <b>15s 短段拼接</b>；另挂 <code>--p</code> 后极简提示词、MJ 搜图排除偏置、核验短片台词发音。</div>
-      <div class="callout"><b>红线 7 · 禁止“夸夸”捧杀 + 动手前先读《审美与质检标准文档》：</b>AI 缺乏明确标尺就容易把穿帮夸成“哇塞”。评审与创作前强制加载 <code>references/aesthetic-preferences.md</code> 并显式要求客观挑错。自动剪辑横向实测三大主力模型无本质差距，工具层面 <b>ChatCut 体验最好用</b>。</div>
+      <div class="callout"><b>红线 6 · 4–5s 探针优先 / 即梦多参兜底 / 禁乱叠 <code>--p</code>（2026/12/30 晚间）：</b><b>4–5s 探针稳定度显著优于 45s 直出</b>；同提示词下 <b>15s 正常而 45s 易发糊</b>，先做 <b>15s vs 45s 对照实验</b>并切回短段拼接；即梦「多参」仍可能锚定首帧（保留四宫格兜底）；不同平台端在可生成性与水印上存在差异；避免无意义叠加多个 <code>--p</code> 码稀释风格权重。</div>
+      <div class="callout"><b>红线 7 · 禁止“夸夸” + API-first CLI + 自动剪辑补 B-roll：</b>评审与创作前先读 <code>references/aesthetic-preferences.md</code> 并要求客观挑错。有免费 API 的站点直接封装轻量 CLI 按需调用（勿盲目全量爬库）。自动剪辑方面 <b>GPT+工具既快又稳，ChatCut 最好用</b>，成片后须预留「补过渡/填充素材（B-roll）」闭环。</div>
     </section>
 
     <section id="sources">
@@ -344,7 +344,8 @@ const SOURCES = [
   { mod:"M1 / M2", name:"ego-lite 共享浏览器", url:"https://lite.ego.app/", note:"复用个人登录态，自动搜 MJ --p 值与操作网页端" },
   { mod:"M1", name:"yt-dlp 下载器", url:"https://github.com/yt-dlp/yt-dlp", note:"命令行批量拉取全网样片视频落盘分析" },
   { mod:"M1", name:"SmartSearch", url:"https://github.com/konbakuyomu/smartsearch", note:"批量检索下载候选参考，AI 初筛后人工终选" },
-  { mod:"M1 / M3", name:"Sakugabooru 免费 API 作画库 (sakugabooru_cli.py)", url:"https://www.sakugabooru.com/", note:"零密钥免费 API，按作画技巧/原画师/作品标签检索下载片段并对齐术语" },
+  { mod:"M1 / M3", name:"Sakugabooru 免费 API 作画库 (sakugabooru_cli.py)", url:"https://www.sakugabooru.com/", note:"API-first 按需调用，零密钥按作画技巧/原画师/作品标签检索下载片段并对齐术语" },
+  { mod:"M1 / M3", name:"Eyecannndy 运镜与视觉技法参考库", url:"https://eyecannndy.com/", note:"免费收录 Dolly Zoom / Snorricam / Speed Ramp / Split Diopter 等数百种镜头转场 GIF" },
   { mod:"M3", name:"Kling 官方 PE / Skills 文档", url:"https://klingai.com/document-api/api/get-started/kling-skills", note:"Kling 官方提示词工程与 Skills 文档（15s vs 45s 降智对照避坑）" },
   { mod:"M1 / M3", name:"Tingxing.ai 实战提示词库", url:"https://tingxing.ai/prompts", note:"拉片成品高密度提示词与节奏曲线参考网站" },
   { mod:"M1 / M6", name:"飞书官方 CLI", url:"https://www.feishu.cn/feishu-cli", note:"授权 Agent 直接读写飞书文档与多维表格" },
@@ -363,7 +364,7 @@ const SOURCES = [
   { mod:"M5", name:"Remotion", url:"https://github.com/remotion-dev/remotion", note:"React + SVG 纯代码编程生成视频与时间线网页预览" },
   { mod:"M5", name:"HyperFrames (HeyGen)", url:"https://github.com/heygen-com/hyperframes", note:"内置数百动效组件与灵感库的代码动画剪辑框架" },
   { mod:"M5", name:"Claude-Video", url:"https://github.com/bradautomates/claude-video", note:"AI 驱动的代码化视频自动剪辑参考工具" },
-  { mod:"M5", name:"ChatCut", url:"https://chatcut.io/", note:"对话式 AI 剪辑桌面端与 MCP 服务（实测自动剪辑体验好用，三大家模型无本质差距）" },
+  { mod:"M5", name:"ChatCut", url:"https://chatcut.io/", note:"对话式 AI 剪辑桌面端与 MCP 服务（GPT+工具又快又稳，成片后注意补 B-roll 过渡镜头）" },
   { mod:"M5", name:"剪映 (CapCut) 官方 Skills", url:"https://www.capcut.cn/skills?from=nav", note:"官方剪映能力接入，利用丰富曲库与花字素材" },
   { mod:"M5", name:"DaVinci Resolve MCP", url:"https://github.com/samuelgursky/davinci-resolve-mcp", note:"达芬奇专业剪辑调色 MCP 桥接服务" },
   { mod:"M5", name:"MusicDL", url:"https://github.com/CharlesPikachu/musicdl", note:"批量搜索下载候选 BGM 交由 AI 初筛" },
