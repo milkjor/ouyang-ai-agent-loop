@@ -8,7 +8,7 @@ description: >-
 
 本 Skill 用于向创作闭环持续注入**外部真实人类脑洞变量**（破除 AI 创作「AI 味」的唯一解：禁止让 AI 凭空编剧情，必须注入原创构思、拉片拆解或参考优秀作品），根治大模型自由发散时的严重概率坍缩（如默认雨夜、默认大海巨鲸、默认环绕镜头）。
 
-> **资产规模与演进原则（2026/12/30 更新）**：先搭 **`Skill + CLI + 权威语义数据库`**（沉淀访谈、教科书、权威教学 300+ 本书的语义检索库），再持续扩充带提示词拉片视频库（已达 **1,000+ 个视频**）。不单独搭建 MJ 静态单图展示站（整理维护成本高于视频）。
+> **资产规模与演进原则（2026/12/30 晚间更新）**：先搭 **`Skill + CLI + 权威语义数据库`**（沉淀访谈、教科书、权威教学 300+ 本书的语义检索库），再持续扩充带提示词拉片视频库（已达 **1,000+ 个视频**）。**API-first 按需调用原则**：凡是有免费开放 API 的站点（如 Sakugabooru），**直接封装轻量 CLI 按需检索即可，不必为了防失效盲目全量下载入库**。不单独搭建 MJ 静态单图展示站（整理维护成本高于视频）。
 
 ## 核心执行闭环（SOP）
 
@@ -33,6 +33,9 @@ python scripts/sakugabooru_cli.py search --tags "impact_frames" --limit 5 --out 
 python scripts/sakugabooru_cli.py download --id <POST_ID> --out-dir references/sakuga_clips
 ```
 **复用闭环**：把下载的参考片段与标签元数据扔给 AI 并说明「我要这种感觉」，AI 即可对齐里面的作画技巧/作品专业术语并迁移复用至提示词（注意先读《审美与质检标准文档》且**严禁“夸夸”捧杀**）。
+
+### 权威摄影运镜与视觉技法参考库
+- **[eyecannndy.com](https://eyecannndy.com/)**：免费影视摄影运镜与视觉技法循环参考库（收录 Dolly Zoom、Snorricam、Speed Ramp、Split Diopter 等数百种镜头、转场与特效）。构思转场或极端机位时，先查阅精确英文技法词再注入提示词。
 
 ### 第 2 步：文本翻译、四维打标与生成本地 HTML 看片看板
 对采集到的 JSON 条目，先由 AI 根据提示词文本自动补齐以下字段：
@@ -62,4 +65,5 @@ python scripts/build_taste_board_html.py --input samples.json --output taste_boa
 - **yt-dlp 视频下载器**：https://github.com/yt-dlp/yt-dlp
 - **SmartSearch 候选批量检索筛选**：https://github.com/konbakuyomu/smartsearch
 - **Sakugabooru 免费 API 作画标签库（已内置 `scripts/sakugabooru_cli.py`）**：https://www.sakugabooru.com/
+- **Eyecannndy 影视运镜与视觉技法参考库**：https://eyecannndy.com/
 - **Tingxing.ai 实战拉片提示词库**：https://tingxing.ai/prompts
