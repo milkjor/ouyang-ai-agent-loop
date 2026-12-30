@@ -46,3 +46,4 @@ description: >-
 - **三层渐进式 Skill 标杆（`screenwriting-skills`）**：https://github.com/jtydhr88/screenwriting-skills
 - **通用 Agent Skills 目录**：https://www.skills.sh/
 - **低 Token 可视化对齐页（`answer-me-with-html`）**：https://github.com/QingYunA/answer-me-with-html
+- **联动模块**：若当前痛点属于创作主会话跑偏/惯性（有《故事圣经》仍偏）而非通用 Skill 规则缺陷，优先调用 **`ouyang-anti-inertia-breaker`（M7）** 执行跨模型「对话 ID」审校并回喂完整纠偏文档。
