@@ -4,15 +4,15 @@
 # Ouyang AI Agent Loop 套件：使用场景与实操方法手册（v1.0）
 
 > **适用环境**：Google Antigravity (AGY) / Claude Code / Codex / Cursor 等支持 `.agents/skills/` 规范的 AI Agent 工作台。
-> **数据更新基准**：已增量同步至 **`2026/12/30 晚间增量`**（覆盖 **`Skill + CLI + 权威语义数据库`**、**Sakugabooru API-first CLI**、**[eyecannndy.com](https://eyecannndy.com/) 运镜技法库**、**Kling 官方 PE / Skills 文档与 4–5s 探针 / 15s vs 45s 降智实测**、**即梦多参首帧锚定与多 `--p` 码警示**、**改 Skill 先备份防长会话炸库**、**「禁止夸夸」+《审美与质检标准文档》先读铁律**、**GPT+ChatCut 自动剪辑与补 B-roll 闭环**）。
-> **当前状态**：本套 6 个模块化 Skills 可通过根目录一键安装脚本 [install_skills.ps1](./install_skills.ps1) 部署至 `~/.agents/skills/`，并提供精简脱敏的公开套件包 `Ouyang_AI_Agent_Loop_Skills_Kit_v1.0.zip`。
+> **数据更新基准**：已增量同步至 **`2026/12/31 凌晨增量`**（**7 套模块化 Skills + 6 个自动化脚本**，新增独立 **M7 反重力 Gemini 5 层反惯性纠偏器 `ouyang-anti-inertia-breaker`**，完整收录**跨模型「对话 ID」对抗审校法**、Sakugabooru API-first CLI、`eyecannndy.com` 运镜技法库、Kling PE/Skills 文档、4–5s 探针 / 15s vs 45s 降智实测、改 Skill 先备份及 GPT+ChatCut 自动剪辑补 B-roll 闭环）。
+> **当前状态**：本套 7 个模块化 Skills 可通过根目录一键安装脚本 [install_skills.ps1](./install_skills.ps1) 部署至 `~/.agents/skills/`，并提供精简脱敏的公开套件包 `Ouyang_AI_Agent_Loop_Skills_Kit_v1.0.zip`。
 
 ---
 
 ## 一、快速上手：3 分钟完成首次接入
 
 ### 1. 解压与安装（如迁移到新电脑或分享给团队）
-解压 `Ouyang_AI_Agent_Loop_Skills_Kit_v1.0.zip` 后，右键使用 PowerShell 运行根目录下的 `install_skills.ps1`，即可将 6 个 Skill 自动安装到当前用户的 `~/.agents/skills/` 目录（已修复旧版重复覆盖嵌套问题，支持安全幂等重装）：
+解压 `Ouyang_AI_Agent_Loop_Skills_Kit_v1.0.zip` 后，右键使用 PowerShell 运行根目录下的 `install_skills.ps1`，即可将 7 个 Skill 自动安装到当前用户的 `~/.agents/skills/` 目录（支持安全幂等重装）：
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File .\install_skills.ps1
@@ -25,7 +25,7 @@ powershell -ExecutionPolicy Bypass -File .\install_skills.ps1
 
 ---
 
-## 二、8 大核心使用场景与一步到位操作指南
+## 二、9 大核心使用场景与一步到位操作指南
 
 下表帮助你根据手头需求，直接定位该用哪一个 Skill、哪一个脚本、以及发给 AI 的标准触发话术：
 
@@ -38,7 +38,8 @@ powershell -ExecutionPolicy Bypass -File .\install_skills.ps1
 | **场景 5** | **写 45 秒院线级 2D 动画 / 3D CG 高密度故事流提示词** | `ouyang-story-director` | `aesthetic-preferences.md` + `golden-story-prompts.md` | 「调用 `ouyang-story-director`，先读审美偏好页和标杆范本，帮我写一段 45 秒 2D 剧场版打斗故事流提示词（含帧级声画统筹），同时抽最难的 4 秒出试拍切片。」 |
 | **场景 6** | **试片崩坏 / 动作肌无力 / 想局部修改但不破坏好镜头** | `ouyang-frame-qa-surgeon` | `build_frame_grid.py` + `/grill-me` | 「调用 `ouyang-frame-qa-surgeon`，把 `shot01.mp4` 按 1fps 拼总览图，并对 8s~10.5s 打斗段抽 12fps 律表自检；然后用 `/grill-me` 对齐修改意见，仅做外科手术式局部改词。」 |
 | **场景 7** | **零手动剪辑成片 / 给已读素材建顶层索引库** | `ouyang-frame-qa-surgeon` | `update_asset_index.py` + HyperFrames / ChatCut | 「调用 `ouyang-frame-qa-surgeon`，把通过质检的这 5 条镜头登记进 `asset-index.json`，再用 HyperFrames / ChatCut MCP 组装带字幕与节奏卡点的成片。」 |
-| **场景 8** | **刚才聊了一百轮踩坑了，想把经验沉淀到 Skill 防复发** | `ouyang-skill-evolver` | 新开会话 B + `/learn` + 干净子代理 | 「（新开干净窗口）调用 `ouyang-skill-evolver`，读取工作会话 ID `<填入ID>` 做 `/learn` 复盘，按反屎山 5 项清单修订 Skill，并派无记忆干净子代理做 One-Shot 盲测。」 |
+| **场景 8** | **刚才聊了一百轮踩坑了，想把经验沉淀到 Skill 防复发** | `ouyang-skill-evolver` | 新开会话 B + `/learn` + 干净子代理 | 「（改前先 Git 备份，新开干净窗口）调用 `ouyang-skill-evolver`，读取工作会话 ID `<填入ID>` 做 `/learn` 复盘，并派无记忆干净子代理做 One-Shot 盲测。」 |
+| **场景 9** | **写了《故事圣经》反重力/Gemini 仍惯性跑偏（雨夜/泛词失效）** | `ouyang-anti-inertia-breaker` | `references/anti-inertia-templates.md` | 「调用 `ouyang-anti-inertia-breaker`，用模板 1 把这个 Antigravity 对话 ID `<填入ID>` 交给 GPT 读取并交叉复盘挑刺，输出完整纠偏指导文档回喂给 Gemini。」 |
 
 ---
 

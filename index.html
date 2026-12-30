@@ -148,11 +148,11 @@
   <main>
     <div class="hero" id="overview">
       <h1>Ouyang AI Agent Loop 使用场景与实操手册</h1>
-      <p>基于实证工作流沉淀（已增量同步至 <code>2026/12/30 晚间增量</code>，涵盖 <b>Skill + CLI + 语义库</b>、<b>Sakugabooru API-first CLI</b>、<b>eyecannndy.com 运镜技法库</b>、<b>Kling PE/Skills</b>、<b>改 Skill 先备份</b> 与 <b>GPT+ChatCut 自动剪辑补 B-roll</b>）→ 封装为 <b>6 套可即插即用的模块化 Skills + 6 个 Python 自动化脚本</b>。</p>
+      <p>基于实证工作流沉淀（已增量同步至 <code>2026/12/31 凌晨增量</code>，涵盖 <b>M7 反重力/Gemini 5 层反惯性纠偏器（对话 ID 跨模型审校法）</b>、<b>Sakugabooru API-first CLI</b>、<b>eyecannndy.com</b> 与 <b>GPT+ChatCut 自动剪辑补 B-roll</b>）→ 封装为 <b>7 套可即插即用的模块化 Skills + 6 个 Python 自动化脚本</b>。</p>
       <div class="stats">
-        <div class="stat"><div class="num">1,000+ 视频</div><div class="lbl">提示词视频库 + Sakugabooru CLI</div></div>
-        <div class="stat"><div class="num">3+1 · CLI</div><div class="lbl">教科书/术语/语义库 + 独立标准页</div></div>
-        <div class="stat"><div class="num">400K 红线</div><div class="lbl">单主创作文档 + 双轨分流</div></div>
+        <div class="stat"><div class="num">7 套 Skills</div><div class="lbl">Router + M1~M7（含反惯性纠偏器）</div></div>
+        <div class="stat"><div class="num">5 层纠偏</div><div class="lbl">对话 ID 审校 / 外部变量 / 术语 / 契约 / 400K</div></div>
+        <div class="stat"><div class="num">1,000+ 视频</div><div class="lbl">提示词视频库 + 300+ 教科书语义库</div></div>
         <div class="stat"><div class="num">6 个脚本</div><div class="lbl">初始化 / 打标 / 动画API / 四宫格 / 律表 / 索引</div></div>
       </div>
     </div>
@@ -166,7 +166,7 @@
     </section>
 
     <section id="architecture">
-      <h2>二、6 大模块化 Agent Loop 拓扑 <span class="badge">可自由组合</span></h2>
+      <h2>二、7 大模块化 Agent Loop 拓扑 <span class="badge">可自由组合</span></h2>
       <div class="loop-flow">
         <div class="loop-node">
           <h3>Router · 总控路由</h3>
@@ -195,16 +195,21 @@
         </div>
         <div class="loop-node">
           <h3>M6 · Skill 自进化元闭环</h3>
-          <p><code>ouyang-skill-evolver</code><br/>AB 双会话物理隔离（对话 ID + <code>/learn</code>）与反屎山 5 项体检。</p>
+          <p><code>ouyang-skill-evolver</code><br/>改前 Git 备份 + AB 双会话隔离（对话 ID + <code>/learn</code>）。</p>
           <div class="io"><b>门禁：</b>无记忆干净子代理 One-Shot 盲测通过</div>
+        </div>
+        <div class="loop-node" style="border-color: var(--accent);">
+          <h3>M7 · 反重力 Gemini 反惯性纠偏器 ★新增</h3>
+          <p><code>ouyang-anti-inertia-breaker</code><br/>解决「有《故事圣经》仍跑偏」的 5 层反惯性方案 + 可复制模板。</p>
+          <div class="io"><b>核心：</b>对话 ID 交外部模型（GPT）交叉复盘 → 回喂完整纠偏文档</div>
         </div>
       </div>
     </section>
 
     <section id="scenarios">
-      <h2>三、8 大高频使用场景与一键唤起话术 <span class="badge green">点按筛选</span></h2>
+      <h2>三、9 大高频使用场景与一键唤起话术 <span class="badge green">点按筛选</span></h2>
       <div class="tabs" id="scenarioTabs">
-        <button class="tab-btn active" onclick="filterScenarios('all', this)">全部场景 (8)</button>
+        <button class="tab-btn active" onclick="filterScenarios('all', this)">全部场景 (9)</button>
         <button class="tab-btn" onclick="filterScenarios('prep', this)">立项与破惯性</button>
         <button class="tab-btn" onclick="filterScenarios('asset', this)">画风与资产</button>
         <button class="tab-btn" onclick="filterScenarios('video', this)">写词与试拍</button>
@@ -329,8 +334,11 @@ const SCENARIOS = [
     desc:"通过质检的片段全部写入 asset-index.json，随后联动 HyperFrames / Remotion 动效或 ChatCut / 剪映 / 达芬奇 MCP 自动剪辑出片。",
     cmd:"调用 ouyang-frame-qa-surgeon，将这批通过质检的视频登记到 asset-index.json，并按 HyperFrames / ChatCut MCP 流程自动编排时间线、配乐与字幕出片。" },
   { cat:"meta", badge:"M6 · Evolver", title:"场景 8 · AB 双会话 /learn 沉淀与干净子代理盲测",
-    desc:"工作会话 A 踩坑后绝不原地改规则；复制对话 ID 到干净会话 B（创作型 Skill 用 Carbon High，工程 CLI 用 Astra）跑 /learn 重构，再派零上下文子代理 One-Shot 验收。",
-    cmd:"调用 ouyang-skill-evolver，读取工作会话 ID <粘贴会话A的ID> 执行 /learn 复盘，按「3+1 + CLI 语义库」及 400K/单主文档清单更新 Skill 或审美偏好页，最后派干净子代理做一次 One-Shot 回归盲测。" }
+    desc:"改前先 Git 备份！工作会话 A 踩坑后绝不原地覆盖规则；复制对话 ID 到干净会话 B（创作型 Skill 用 Carbon High，工程 CLI 用 Astra）跑 /learn 重构，再派零上下文子代理 One-Shot 验收。",
+    cmd:"调用 ouyang-skill-evolver，先确认已完成 Git 备份，再读取工作会话 ID <粘贴会话A的ID> 执行 /learn 复盘，更新 Skill 或审美偏好页并派干净子代理做 One-Shot 回归盲测。" },
+  { cat:"prep", badge:"M7 · Anti-Inertia ★", title:"场景 9 · 解决反重力 / Gemini 创作惯性（对话 ID 跨模型审校法）",
+    desc:"即使写了《故事圣经》，单会话里的 Gemini 仍可能滑回雨夜/泛词套路。把 Antigravity 对话 ID 交给外部审查模型（如 GPT）交叉复盘挑刺，输出完整纠偏指导文档后回喂 Gemini。",
+    cmd:"调用 ouyang-anti-inertia-breaker，按「5 层反惯性方案」和模板 1 把这个 Antigravity 对话 ID <粘贴对话ID> 交给 GPT 读取并交叉复盘挑刺（严禁夸夸），输出完整纠偏指导文档供我回喂给 Gemini。" }
 ];
 
 const SOURCES = [

@@ -1,6 +1,6 @@
 ﻿<#
 .SYNOPSIS
-  一键安装 Ouyang AI Agent Loop 全部 6 套模块化 Skills 到当前用户的全局 Agent 技能目录 (~/.agents/skills/)。
+  一键安装 Ouyang AI Agent Loop 全部模块化 Skills（当前 7 套）到当前用户的全局 Agent 技能目录 (~/.agents/skills/)。
 #>
 [Console]::OutputEncoding = [System.Text.Encoding]::UTF8
 $ErrorActionPreference = "Stop"
