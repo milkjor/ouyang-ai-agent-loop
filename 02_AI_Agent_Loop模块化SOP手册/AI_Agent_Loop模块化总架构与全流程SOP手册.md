@@ -1,6 +1,6 @@
 # 模块化 AI Agent Loop 架构与端到端标准作业程序（SOP 手册）
 
-> **编制依据**：基于公开实证语料与多轮项目实战沉淀整理，已增量同步至 **`2026/12/30 晚间增量`**（覆盖 `1,000+` 提示词视频库、`300+` 本权威访谈/教科书语义库方法论、Sakugabooru 免费 API CLI、`eyecannndy.com` 运镜技法库、`Kling` 官方 PE/Skills 规范与 `51` 个核验原始链接）。
+> **编制依据**：基于公开实证语料与多轮项目实战沉淀整理，已增量同步至 **`2026/12/31 凌晨增量`**（共 **7 套模块化 Skills + 6 个自动化脚本**，覆盖 `1,000+` 提示词视频库、`300+` 本权威访谈/教科书语义库方法论、Sakugabooru API-first CLI、`eyecannndy.com` 运镜技法库、`Kling` 官方 PE/Skills 规范与 **M7 反重力 Gemini 5 层反惯性纠偏器**）。
 > **核心工程哲学**：
 > 1. **AI 中枢化 & 执行脚本化**：「AI 就是你的中枢，你只和它交流，其他东西都从 Agent 出去；能自动、脚本化的绝不手动，**脚本能搞定的绝不交给 Agent**。」
 > 2. **「3 + 1」架构升级 → `Skill + CLI + 权威语义数据库`**：普通创意 Skill 敌不过模型惯性，真正有效的是在 Skill 中塞入**教科书级专业指导**并配合可语义检索的权威数据库，采用四部分隔离：**L1（通用流程+无创意教科书，给 Agent 读）→ L2（精确专业术语+展开+短例，用于激活模型参数）→ L3（具体资料库+权威语义检索数据库，默认不主动全量翻读） + `+1` 独立个人“导演风格”审美文档（AI 进场先读，绝不混入前三层）**。
@@ -11,7 +11,7 @@
 
 ## 一、AI Agent Loop 全景模块拓扑与数据契约（I/O Contracts）
 
-整套系统由 **1 个总控路由（Router）+ 6 大业务/进化闭环模块（M1 ~ M6）+ 1 个算力与网络基建底座（M0）** 构成：
+整套系统由 **1 个总控路由（Router）+ 7 大业务/纠偏/进化闭环模块（M1 ~ M7）+ 1 个算力与网络基建底座（M0）** 构成：
 
 ```mermaid
 flowchart TD
@@ -28,8 +28,9 @@ flowchart TD
         M5["模块 M5: 代码化动效/MCP成片与顶层素材索引<br/>(Remotion / HyperFrames / ChatCut MCP)"]
     end
 
-    subgraph MetaLoop["自进化元闭环 (Anti-Rot Meta-Loop)"]
+    subgraph MetaLoop["自进化与反惯性纠偏闭环 (Anti-Rot & Anti-Inertia Loop)"]
         M6["模块 M6: AB双会话 /learn 与干净子代理盲测<br/>Skill: ouyang-skill-evolver"]
+        M7["模块 M7: 反重力/Gemini 5层反惯性纠偏器<br/>Skill: ouyang-anti-inertia-breaker"]
     end
 
     M0["底座 M0: 多模型路由 + sub2api中转 + R2S/R4S软路由独立IP"]
@@ -58,7 +59,8 @@ flowchart TD
 | **M3** | `ouyang-story-director` | 故事种子 + 首帧图 + `aesthetic-preferences.md` | Gemini Carbon/Neon、[Kling PE/Skills](https://klingai.com/document-api/api/get-started/kling-skills)、[MIT Film Lexicon](https://shea.mit.edu/ramparts/commentaryguides/glossary/filmlexicon.htm)、[百炼指南](https://docs.bailian.console.aliyun.com/zh/model-studio/happywan-video-generation-prompt-guide)、[MiniMax-H3](https://github.com/MiniMax-AI/MiniMax-H3)、[RunningHub](https://www.runninghub.ai) | 四段式高密度故事提示词 → **4s 开头试拍片** → **15s 短段/长片** | **4s 试拍 Gate 必过**；遇 45s 发糊退化先做 **15s vs 45s 对照**，降智改短段衔接 |
 | **M4** | `ouyang-frame-qa-surgeon` | 试拍/正片 `.mp4` + 当前提示词 | `build_frame_grid.py`（1fps/12fps 律表）、[mattpocock/skills (`grill-me`)](https://github.com/mattpocock/skills)、[answer-me-with-html](https://github.com/QingYunA/answer-me-with-html) | 抽帧律表拼图 + 问题帧诊断 + **外科手术局部补丁提示词** | 严禁全文重写提示词；仅改动故障时间片与关联引用 |
 | **M5** | （集成于 `frame-qa-surgeon` 终段） | 质检通过片段 + 配乐需求 | [Remotion](https://github.com/remotion-dev/remotion)、[HyperFrames](https://github.com/heygen-com/hyperframes)、[ChatCut](https://chatcut.io/)、[剪映 Skills](https://www.capcut.cn/skills?from=nav)、[MusicDL](https://github.com/CharlesPikachu/musicdl) | `asset-index.json`（顶层素材索引）+ 最终渲染成片 `.mp4` | 所有已读素材完成元数据留档索引，支持跨项目秒级检索 |
-| **M6** | `ouyang-skill-evolver` | 工作会话 A 的 `Conversation ID` | Antigravity `/learn`、Gemini Carbon (High)（创作型 Skill）、GPT-6.3 Astra（工程 CLI）、[mattpocock/skills (`writing-for-agents`)](https://github.com/mattpocock/skills) | 修订后的 `SKILL.md` 或 `aesthetic-preferences.md` | **无记忆干净子代理**对标准考题连续 One-Shot 一次跑通 |
+| **M6** | `ouyang-skill-evolver` | 工作会话 A 的 `Conversation ID` | Antigravity `/learn`、Gemini Carbon (High)（创作型 Skill）、GPT-6.3 Astra（工程 CLI）、[mattpocock/skills (`writing-for-agents`)](https://github.com/mattpocock/skills) | 修订后的 `SKILL.md` 或 `aesthetic-preferences.md` | **改前 Git 备份**；**无记忆干净子代理**连续 One-Shot 一次跑通 |
+| **M7** | `ouyang-anti-inertia-breaker` | 跑偏的 Antigravity **对话 ID** + 《故事圣经》 | 跨模型审查（GPT 读取对话 ID 交叉复盘）、Sakugabooru CLI、`eyecannndy.com` | **完整纠偏指导文档**（回喂 Gemini）+ 5 层反惯性自检表 | 跑偏点全部定位、默认套路清零、回喂 Gemini 稳定回归轨道 |
 
 ---
 
@@ -171,4 +173,19 @@ flowchart TD
        6. *入口触发词是否足够简洁（一句话可触发）？*
   3. **会话 C（干净子代理 One-Shot 盲测 Gate）**：
      - 给出标准化测试考题，派发一个**完全无历史上下文的干净子代理**（`invoke_subagent` 或全新空白窗口）仅凭新版 Skill 独立执行；
-     - **验收红线**：**必须一次跑通（One-Shot Pass）**，中途不靠人工追问纠偏；连续 3 次回归盲测稳定达标，方可正式定版合入（`#2481-#2483`, `#3892-#3894`）。
+     - **验收红线**：**必须一次跑通（One-Shot Pass）**，中途不靠人工追问纠偏；连续 3 次回归盲测稳定达标，方可正式定版合入。
+
+---
+
+### SOP-06：解决反重力（Antigravity）/ Gemini 创作惯性的 5 层纠偏法（对应模块 M7）
+
+当提前写好了《故事圣经》，单会话里的 Gemini 仍滑回自身高概率默认套路（「雨夜」「海和鲸鱼」「电影感」千篇一律）时，按 **`ouyang-anti-inertia-breaker`** 的 5 层闭环执行纠偏：
+
+1. **L1 · 跨模型「对话 ID」对抗审校法（2026/12/31 实测突破）**：
+   - 将跑偏的 **Antigravity 对话 ID** 交给外部审查/工程型模型（如 GPT）；
+   - 让外部模型直接读取该对话，与创作者**交叉复盘与挑刺讨论**跑偏节点与默认套路；
+   - 输出一份**完整的针对性纠偏指导文档**，再回喂给 Gemini 执行（实测拉回轨道效果极佳）。
+2. **L2 · 源头注入外部变量（禁凭空想）**：强制引入人类原创构思、拉片、Sakugabooru API CLI 或 `eyecannndy.com` 运镜技法 GIF，打破默认分布。
+3. **L3 · 精准术语 + 权威语义库激活参数**：按「道（标准概念）→ 法（专业术语）→ 器（专业原语）」+ 300+ 本教材语义检索召回精确术语。
+4. **L4 · 显式约束契约**：显式禁止夸夸/捧杀、动手前必读独立《审美与质检标准文档》、复杂任务先用「先别动手，大白话复述目标再执行」起手。
+5. **L5 · 上下文卫生与双轨分流**：严格控制在 **400K 以内** + 阶段收口主动压缩/交接；核心创作保持单主对话，批量工程才走 Swarm。
