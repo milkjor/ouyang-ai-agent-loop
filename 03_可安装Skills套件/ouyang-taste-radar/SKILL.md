@@ -1,7 +1,7 @@
 ---
 name: ouyang-taste-radar
 description: >-
-  模块 M1：全网带提示词样片拉片打标与反惯性审美脑洞库 Skill。当用户需要收集全网优秀 AI 视频提示词、构建本地可视化看片打标网页、从热门评论区提取故事种子，或从个人“喜欢”片单中反推技术原语与节奏曲线更新独立审美偏好页以打破大模型创意惯性时使用。
+  模块 M1：全网带提示词样片拉片打标与反惯性审美脑洞库 Skill。当用户需要用 Sakugabooru 查作画参考、按技法或原画师找动画片段、收集全网优秀 AI 视频提示词、构建本地可视化看片打标网页、从热门评论区提取故事种子，或从个人“喜欢”片单中反推技术原语与节奏曲线更新独立审美偏好页以打破大模型创意惯性时使用。
 ---
 
 # Ouyang Taste Radar（模块 M1：外部拉片与反惯性审美库）
@@ -12,33 +12,39 @@ description: >-
 
 ## 核心执行闭环（SOP）
 
+先分清任务。查动画技法、原画师、作品或指定帖子，直接走第 1.5 步。还原 AI 生成参数或收集提示词，走第 1 步。
+
 ### 第 1 步：只抓“带提示词”样本与评论区故事种子
-1. 优先通过全网 API 网关 `/monid`（[monid-ai/monid](https://github.com/monid-ai/monid)）或共享登录态浏览器 `ego-browser`（[lite.ego.app](https://lite.ego.app/)）检索 X、小红书、抖音及提示词社区（如 [tingxing.ai/prompts](https://tingxing.ai/prompts)、[sakugabooru.com](https://www.sakugabooru.com/)）。
+1. 优先通过全网 API 网关 `/monid`（[monid-ai/monid](https://github.com/monid-ai/monid)）或共享登录态浏览器 `ego-browser`（[lite.ego.app](https://lite.ego.app/)）检索 X、小红书、抖音及提示词社区（如 [tingxing.ai/prompts](https://tingxing.ai/prompts)）。
 2. **硬过滤红线**（数据依据：`#5388`, `#5421-#5428`）：
    - **没有附带提示词的视频直接跳过**，不浪费算力盲猜；
    - 初筛阶段 **AI 不读取视频画面**，仅读取附带的提示词文本进行低成本处理（消耗不足 1% Token）；
    - 若发现高互动视频，同步采集其评论区高赞神回复，提炼为“一句话猎奇故事种子”追加至 `references/story-seeds.md`（数据依据：`#1993-#1995`）。
 3. 需要离线保存样片时，调用确定性脚本 `yt-dlp`（[yt-dlp/yt-dlp](https://github.com/yt-dlp/yt-dlp)）批量落盘。
 
-### 第 1.5 步：Sakugabooru 免费 API CLI 作画参考直取（零密钥）
-动画参考站 [sakugabooru.com](https://www.sakugabooru.com/) 已由全球爱好者标好**作画技巧、人物、作品标签**并提供免费公开 API。直接调用本 Skill 内置的零依赖脚本 `scripts/sakugabooru_cli.py`：
-```bash
-# 1. 检索精确作画标签（技巧 / 原画师 / 作品）
-python scripts/sakugabooru_cli.py tags --name "impact" --limit 15
+### 第 1.5 步：用 Sakugabooru 查作画参考
 
-# 2. 按标签搜索参考片段元数据与直链
-python scripts/sakugabooru_cli.py search --tags "impact_frames" --limit 5 --out sakuga_hits.json
+用 [sakugabooru_cli.py](scripts/sakugabooru_cli.py) 读取[公开 API](https://www.sakugabooru.com/help/api)。只需 Python 3.10+ 标准库，免登录、免密钥。从当前项目运行，输出留在项目中。以下 PowerShell 示例按默认安装目录定位脚本，其他安装方式以本文件所在目录为准。
 
-# 3. 礼貌限速下载单条片段并留存标签 JSON
-python scripts/sakugabooru_cli.py download --id <POST_ID> --out-dir references/sakuga_clips
+```powershell
+$tools = "$HOME/.agents/skills/ouyang-taste-radar/scripts"
+python "$tools/sakugabooru_cli.py" aliases
+python "$tools/sakugabooru_cli.py" tags --name impact --limit 5
+python "$tools/sakugabooru_cli.py" search --tags "冲击帧 rating:s order:score" --limit 5 --out sakuga_hits.json
+python "$tools/sakugabooru_cli.py" show --id 165486 --json
+python "$tools/build_taste_board_html.py" --input sakuga_hits.json --output sakuga_board.html
 ```
-**复用闭环**：把下载的参考片段与标签元数据扔给 AI 并说明「我要这种感觉」，AI 即可对齐里面的作画技巧/作品专业术语并迁移复用至提示词（注意先读《审美与质检标准文档》且**严禁“夸夸”捧杀**）。
+
+- 先选最能说明动作的词。例如“欲言又止时手怎么动”从 `角色表演`（`character_acting`）查起。中文仅支持 `aliases` 所列的完整词，其他概念先用 `tags --name` 试英文片段，再用返回的站内拼写查。多个标签用空格分开，保留 `-标签`、`rating:s` 和 `order:score` 等站内语法。没有结果时减少附加条件。
+- `tags` 和 `search` 支持 `--page`、`--limit`（1–100）。`--json` 输出到终端，`--out` 写 UTF-8 文件。看板直接读 `search` 数组或 `show` 单条结果，无需补写 AI 提示词。
+- 先给少量候选、技法标签和 `post_url`。只看过元数据就标为待看片，作者、镜头动作和具体帧数按原帖与实际画面核对。站内标签不能当原始生成提示词。
+- 仅在需要且有权保存时执行 `python "$tools/sakugabooru_cli.py" download --id 165486 --out-dir references/sakuga_clips`，将编号换成选中的帖子。每次只取一条，校验文件并保留同名 JSON，覆盖已有文件需显式加 `--force`。遇到限流先停下，稍后再试。
 
 ### 权威摄影运镜与视觉技法参考库
 - **[eyecannndy.com](https://eyecannndy.com/)**：免费影视摄影运镜与视觉技法循环参考库（收录 Dolly Zoom、Snorricam、Speed Ramp、Split Diopter 等数百种镜头、转场与特效）。构思转场或极端机位时，先查阅精确英文技法词再注入提示词。
 
 ### 第 2 步：文本翻译、四维打标与生成本地 HTML 看片看板
-对采集到的 JSON 条目，先由 AI 根据提示词文本自动补齐以下字段：
+对于第 1 步采集的带提示词样片，由 AI 根据提示词文本补齐以下字段：
 - `prompt_zh`：若原提示词为英文/日文，精准译为中文（保留作画/摄影专有原语）；
 - `paradigm`：归入四类做法之一（① 极简概念/单首帧脑补流；② 松紧结合高密度故事流；③ 秒级时序多媒介一镜到底流；④ 精确技术参数作画流）；
 - `tags`：媒介类型、核心技法（如 `一拍一`、`冲击帧`、`鱼眼畸变`、`停乐留白`）、生成模型。

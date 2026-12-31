@@ -259,11 +259,12 @@
           <div class="code-box">python build_taste_board_html.py --input samples.json --output taste_board.html<button class="copy-btn" onclick="copyCode(this)">复制</button></div>
         </div>
         <div class="card">
-          <h3>3. Sakugabooru 免费 API 作画参考 CLI（零密钥）</h3>
-          <p>检索已标好作画技巧/原画师/作品的动画参考片段并留存标签 JSON，扔给 AI 对齐专业术语。</p>
-          <div class="code-box">python sakugabooru_cli.py tags --name "impact" --limit 15
-python sakugabooru_cli.py search --tags "impact_frames" --limit 5
-python sakugabooru_cli.py download --id 123456 --out-dir references/sakuga_clips<button class="copy-btn" onclick="copyCode(this)">复制</button></div>
+          <h3>3. Sakugabooru 作画检索与看片</h3>
+          <p>安装后在项目目录的 PowerShell 中运行，打开 sakuga_board.html 筛选、收藏和查看原帖。可将“冲击帧”换成“角色表演”或英文标签。仅查询元数据，无需密钥。</p>
+          <div class="code-box">$tools = "$HOME/.agents/skills/ouyang-taste-radar/scripts"
+python "$tools/sakugabooru_cli.py" tags --name impact --limit 5
+python "$tools/sakugabooru_cli.py" search --tags "冲击帧 rating:s order:score" --limit 5 --out sakuga_hits.json
+python "$tools/build_taste_board_html.py" --input sakuga_hits.json --output sakuga_board.html<button class="copy-btn" onclick="copyCode(this)">复制</button></div>
         </div>
         <div class="card">
           <h3>4. 单图四宫格多资产首帧打包</h3>

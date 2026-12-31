@@ -1,7 +1,7 @@
 ---
 name: ouyang-ai-film-router
 description: >-
-  AI 影视与动画创作总控路由 Skill（源自截至 2026/12/31 凌晨增量实证沉淀，共 7 个高内聚模块化 Skills，覆盖 1,000+ 提示词视频、300+ 本教科书/访谈语义库与反重力 Gemini 5 层反惯性纠偏方案）。当用户希望开启 AI 短片/番剧/漫剧/MG 动画项目、不确定该调用哪个创作模块、遇到 Gemini/反重力创作惯性跑偏、需要初始化项目 AGENTS.md 规范，或需要协调全链路 Agent Loop 时使用。
+  AI 影视与动画创作总控路由 Skill（源自截至 2026/12/31 凌晨增量实证沉淀，共 7 个高内聚模块化 Skills，覆盖 1,000+ 提示词视频、300+ 本教科书/访谈语义库与反重力 Gemini 5 层反惯性纠偏方案）。当用户希望开启 AI 短片/番剧/漫剧/MG 动画项目、用 Sakugabooru 查动画作画参考、不确定该调用哪个创作模块、遇到 Gemini/反重力创作惯性跑偏、需要初始化项目 AGENTS.md 规范，或需要协调全链路 Agent Loop 时使用。
 ---
 
 # Ouyang AI Film Router（AI 影视创作总控路由）
@@ -26,7 +26,7 @@ description: >-
 | 当前任务阶段 | 路由目标 Skill | 核心交付物与准出门禁（Gate） |
 | --- | --- | --- |
 | **0. 新建项目 / 初始化目录** | 本 Skill 内置 `scripts/init_film_workspace.py` | 初始化 Git、`AGENTS.md`、`asset-index.json`、独立 `aesthetic-preferences.md` |
-| **1. 缺创意 / 防模型惯性 / 拉片与作画检索** | `ouyang-taste-radar` | 过滤纯带提示词样片 → 生成 HTML 打标看板 / 调用 `scripts/sakugabooru_cli.py` 检索作画参考 → 提取外部变量与术语写入脑洞库和审美页 |
+| **1. 缺创意 / 防模型惯性 / 拉片与作画检索** | `ouyang-taste-radar` | 查技法、原画师、作品时用 [M1 的 Sakugabooru CLI](../ouyang-taste-radar/scripts/sakugabooru_cli.py) 检索原帖，可将结果送入看片看板。还原 AI 生成参数时另筛带提示词样片 |
 | **2. 定画风 / 锁人设 / 算复杂空间站位** | `ouyang-styleboard-previs` | Pinterest 15 图建 MJ `--p` 风格板 + 单图四宫格资产首帧 / `Three.js` 俯视调度图 |
 | **3. 写视频提示词 / 4s→45s 分级试拍** | `ouyang-story-director` | 「概要+守恒锚点+声画统筹+松紧故事正文」提示词 → **必过 4 秒最难片段试拍 Gate** 后再出 45 秒 |
 | **4. 样片质检 / 局部修崩坏 / 代码剪辑成片** | `ouyang-frame-qa-surgeon` | `1fps/12fps` 抽帧律表自检 + `/grill-me` 对齐 + **外科手术局部改词** + 顶层素材索引与代码成片 |

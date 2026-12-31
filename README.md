@@ -80,18 +80,25 @@ python build_taste_board_html.py --input samples.json --output taste_board.html
 ```
 > 浏览器直接打开 `taste_board.html`，支持按标签/范式筛选、点亮 `♥ 喜欢`、随手写直觉感想，一键导出 `liked_taste_annotations.json` 交给 AI 反推审美偏好页。
 
-### 3. Sakugabooru 免费 API 作画参考 CLI（零密钥）
-```bash
-# 搜索精确作画标签（技巧 / 原画师 / 作品）
-python sakugabooru_cli.py tags --name "impact" --limit 15
+### 3. Sakugabooru 作画检索与看片
 
-# 按标签检索参考片段元数据与直链
-python sakugabooru_cli.py search --tags "impact_frames" --limit 5 --out sakuga_hits.json
+安装后，在项目目录打开 PowerShell。用 Python 标准库访问[公开 API](https://www.sakugabooru.com/help/api)，无需 API Key。下面的命令会查冲击帧，按评分取五条，生成可筛选、收藏和记笔记的本地看板。
 
-# 礼貌限速下载单条片段并留存标签 JSON
-python sakugabooru_cli.py download --id 123456 --out-dir references/sakuga_clips
+```powershell
+$tools = "$HOME/.agents/skills/ouyang-taste-radar/scripts"
+python "$tools/sakugabooru_cli.py" tags --name impact --limit 5
+python "$tools/sakugabooru_cli.py" search --tags "冲击帧 rating:s order:score" --limit 5 --out sakuga_hits.json
+python "$tools/build_taste_board_html.py" --input sakuga_hits.json --output sakuga_board.html
 ```
-> 零外部依赖、免 API Key；把下载的参考片段与标签元数据扔给 AI 即可精准对齐作画技巧术语。
+
+打开 `sakuga_board.html` 查看原帖。也可以把“冲击帧”改为“角色表演”或站内标签，如 `smears`。中文词表用 `aliases` 查看。查下一页加 `--page 2`，需要标准输出 JSON 时用 `--json`。
+
+```powershell
+python "$tools/sakugabooru_cli.py" aliases
+python "$tools/sakugabooru_cli.py" show --id 165486 --json
+```
+
+如需保存有权使用的单条素材，将编号替换为选中的帖子，运行 `python "$tools/sakugabooru_cli.py" download --id 165486 --out-dir references/sakuga_clips`。已有文件默认保留。详见 [M1 的检索说明](./03_可安装Skills套件/ouyang-taste-radar/SKILL.md)。
 
 ### 4. 单图四宫格多资产首帧打包
 ```bash

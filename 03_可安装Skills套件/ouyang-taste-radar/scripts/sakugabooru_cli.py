@@ -1,185 +1,235 @@
 #!/usr/bin/env python3
-"""Zero-dependency CLI client for the free Sakugabooru public API (https://www.sakugabooru.com/).
-
-Supports discovering exact animation technique/artist/series tags, searching tagged sakuga
-reference clips, and optionally downloading clips politely for AI visual/terminology alignment.
-"""
+"""Read Sakugabooru's public JSON API without a login or third-party packages."""
 import argparse
+import hashlib
+import http.client
 import json
+import math
 import os
-import re
+from pathlib import Path
 import sys
+import tempfile
 import time
 import urllib.error
 import urllib.parse
 import urllib.request
 
 BASE_URL = "https://www.sakugabooru.com"
-USER_AGENT = "OuyangAIAgentLoop-SakugabooruCLI/1.0 (https://github.com/milkjor/ouyang-ai-agent-loop)"
+USER_AGENT = "OuyangAIAgentLoop-SakugabooruCLI/1.1 (https://github.com/milkjor/ouyang-ai-agent-loop)"
+# Exact tokens only. Keep native tags, exclusions and metatags intact.
+ALIASES = {
+    "冲击帧": "impact_frames", "拖影": "smears", "角色表演": "character_acting",
+    "人物表演": "character_acting", "打斗": "fighting", "奔跑": "running",
+    "头发": "hair", "布料": "fabric", "烟雾": "smoke", "火焰": "fire",
+    "碎片": "debris", "液体": "liquid", "特效": "effects",
+    "背景作画": "background_animation", "中村丰": "yutaka_nakamura",
+}
+VIDEO_EXTS = {"mp4", "webm", "mov", "m4v"}
+IMAGE_EXTS = {"jpg", "jpeg", "png", "gif", "webp", "avif"}
 
 
-def _get_json(path: str, params: dict, timeout: float = 20.0):
-    query = urllib.parse.urlencode(params)
-    url = f"{BASE_URL}{path}?{query}" if query else f"{BASE_URL}{path}"
-    req = urllib.request.Request(url, headers={"User-Agent": USER_AGENT, "Accept": "application/json"})
-    with urllib.request.urlopen(req, timeout=timeout) as resp:
-        return json.loads(resp.read().decode("utf-8"))
+def translate(query):
+    terms = []
+    for word in query.split():
+        prefix = "-" if word.startswith("-") else ""
+        name = word[len(prefix):]
+        terms.append(prefix + ALIASES.get(name, name))
+    if not terms:
+        raise ValueError("A tag or tag fragment is required.")
+    return " ".join(terms)
 
 
-def _safe_filename(name: str) -> str:
-    return re.sub(r"[^A-Za-z0-9._-]+", "_", name).strip("_") or "clip"
+def site_url(value):
+    if not value:
+        return ""
+    parts = urllib.parse.urlsplit(urllib.parse.urljoin(BASE_URL + "/", value))
+    if parts.netloc.lower() not in {"sakugabooru.com", "www.sakugabooru.com"} or parts.scheme not in {"http", "https"}:
+        raise ValueError("Unexpected media URL outside Sakugabooru.")
+    return parts._replace(scheme="https").geturl()
 
 
-def cmd_search(args: argparse.Namespace) -> int:
-    params = {"tags": args.tags, "limit": max(1, min(args.limit, 40)), "page": max(1, args.page)}
-    posts = _get_json("/post.json", params, timeout=args.timeout)
-    if not isinstance(posts, list):
-        print(f"Unexpected response format: {type(posts).__name__}", file=sys.stderr)
-        return 1
+class SiteRedirect(urllib.request.HTTPRedirectHandler):
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        return super().redirect_request(req, fp, code, msg, headers, site_url(newurl))
 
-    results = []
-    for p in posts:
-        pid = p.get("id")
-        file_url = p.get("file_url") or ""
-        if file_url.startswith("//"):
-            file_url = "https:" + file_url
-        item = {
-            "id": pid,
-            "score": p.get("score"),
-            "rating": p.get("rating"),
-            "file_ext": p.get("file_ext"),
-            "size": f"{p.get('width')}x{p.get('height')}",
-            "tags": p.get("tags", ""),
-            "source": p.get("source", ""),
-            "file_url": file_url,
-            "post_url": f"{BASE_URL}/post/show/{pid}" if pid else "",
-        }
-        results.append(item)
+
+def request(url, timeout, accept):
+    req = urllib.request.Request(site_url(url), headers={"User-Agent": USER_AGENT, "Accept": accept})
+    return urllib.request.build_opener(SiteRedirect()).open(req, timeout=timeout)
+
+
+def get_list(path, params, timeout):
+    with request(path + "?" + urllib.parse.urlencode(params), timeout, "application/json") as response:
+        try:
+            rows = json.load(response)
+        except ValueError as exc:
+            raise ValueError("Expected JSON from Sakugabooru. Check connectivity or retry later.") from exc
+    if not isinstance(rows, list) or not all(isinstance(r, dict) and isinstance(r.get("id"), int) for r in rows):
+        raise ValueError("Unexpected Sakugabooru API response. Check the query or retry later.")
+    return rows
+
+
+def post_info(p):
+    result = {k: p.get(k) for k in ("id", "score", "rating", "file_ext", "file_size", "md5", "width", "height")}
+    result.update(
+        size=f"{p['width']}x{p['height']}" if p.get("width") and p.get("height") else "",
+        tags=p.get("tags") or "", source=p.get("source") or "",
+        file_url=site_url(p.get("file_url")), preview_url=site_url(p.get("preview_url")),
+        post_url=f"{BASE_URL}/post/show/{p['id']}",
+    )
+    return result
+
+
+def lookup(post_id, timeout):
+    rows = get_list("/post.json", {"tags": f"id:{post_id}", "limit": 1}, timeout)
+    if not rows or rows[0]["id"] != post_id:
+        raise ValueError(f"No matching post for id={post_id}.")
+    return post_info(rows[0])
+
+
+def save_json(path, data):
+    path = Path(path)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with tempfile.TemporaryDirectory(dir=path.parent) as tmp:
+        output = Path(tmp) / "result.json"
+        output.write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+        output.replace(path)
+
+
+def download(args):
+    post = lookup(args.id, args.timeout)
+    ext = (post["file_ext"] or "").lower()
+    if not post["file_url"] or ext not in VIDEO_EXTS | IMAGE_EXTS:
+        raise ValueError("No supported media for this post.")
+    folder = Path(args.out_dir)
+    media = folder / f"sakuga_{args.id}.{ext}"
+    meta = media.with_suffix(".json")
+    if not args.force and (media.exists() or meta.exists()):
+        raise FileExistsError(f"Existing media or metadata in {folder}. Use --force to replace.")
+    folder.mkdir(parents=True, exist_ok=True)
+    time.sleep(args.delay)
+    with tempfile.TemporaryDirectory(dir=folder) as tmp:
+        target = Path(tmp) / media.name
+        digest = hashlib.md5(usedforsecurity=False)  # API-provided file integrity checksum
+        with request(post["file_url"], args.timeout, "*/*") as response, target.open("wb") as out:
+            if response.headers.get_content_type() == "text/html":
+                raise ValueError("The file endpoint returned HTML instead of media.")
+            while chunk := response.read(65536):
+                digest.update(chunk)
+                out.write(chunk)
+        size = target.stat().st_size
+        if not size or (post["file_size"] and size != post["file_size"]):
+            raise ValueError("Incomplete download: file size mismatch.")
+        if post["md5"] and digest.hexdigest() != post["md5"].lower():
+            raise ValueError("Download failed the site's file checksum.")
+        post["local_file"] = str(media)
+        save_json(Path(tmp) / meta.name, post)
+        target.replace(media)
+        (Path(tmp) / meta.name).replace(meta)
+    print(f"[OK] Downloaded {media} ({size} bytes)\n[OK] Metadata: {meta}")
+
+
+def run(args):
+    if args.command == "download":
+        return download(args)
+    if args.command == "aliases":
+        data = ALIASES
+    elif args.command == "tags":
+        # The live /tag.json matches fragments with name; name_pattern can return unrelated tags.
+        params = dict(name=translate(args.name), limit=args.limit, page=args.page, order=args.order)
+        data = get_list("/tag.json", params, args.timeout)
+    elif args.command == "search":
+        params = dict(tags=translate(args.tags), limit=args.limit, page=args.page)
+        data = [post_info(p) for p in get_list("/post.json", params, args.timeout)]
+    else:
+        data = lookup(args.id, args.timeout)
 
     if args.out:
-        os.makedirs(os.path.dirname(os.path.abspath(args.out)), exist_ok=True)
-        with open(args.out, "w", encoding="utf-8") as f:
-            json.dump(results, f, ensure_ascii=False, indent=2)
-        print(f"[OK] Saved {len(results)} posts to {args.out}")
-    elif args.json:
-        print(json.dumps(results, ensure_ascii=False, indent=2))
-    else:
-        print(f"Found {len(results)} post(s) for tags='{args.tags}' (page {args.page}):")
-        for r in results:
-            tag_preview = " ".join(r["tags"].split()[:12])
-            print(f"  - id={r['id']} | {r['file_ext']} {r['size']} | score={r['score']} | {r['post_url']}")
-            print(f"    tags: {tag_preview}")
-            if r["file_url"]:
-                print(f"    file: {r['file_url']}")
-    return 0
-
-
-def cmd_tags(args: argparse.Namespace) -> int:
-    params = {"name": args.name, "limit": max(1, min(args.limit, 50)), "order": args.order}
-    tags = _get_json("/tag.json", params, timeout=args.timeout)
-    if not isinstance(tags, list):
-        print(f"Unexpected response format: {type(tags).__name__}", file=sys.stderr)
-        return 1
-
-    type_map = {0: "general", 1: "artist", 3: "series", 4: "character", 5: "meta"}
+        save_json(args.out, data)
+        print(f"[OK] Saved {args.out}", file=sys.stderr if args.json else sys.stdout)
     if args.json:
-        print(json.dumps(tags, ensure_ascii=False, indent=2))
-    else:
-        print(f"Found {len(tags)} tag(s) matching '{args.name}':")
-        for t in tags:
-            tname = type_map.get(t.get("type"), str(t.get("type")))
-            print(f"  - {t.get('name')} ({tname}, count={t.get('count')})")
-    return 0
+        print(json.dumps(data, ensure_ascii=False, indent=2))
+    elif not args.out:
+        if args.command == "aliases":
+            for zh, tag in data.items():
+                print(f"{zh}\t{tag}")
+        elif args.command == "tags":
+            types = {0: "general", 1: "artist", 3: "series", 4: "character"}
+            for t in data:
+                kind = types.get(t.get("type"), t.get("type"))
+                print(f"{t['name']}\tcount={t.get('count')}\ttype={kind}\tid={t['id']}")
+        else:
+            for p in data if isinstance(data, list) else [data]:
+                print(f"id={p['id']} | {p['file_ext']} {p['size']} | score={p['score']} | {p['post_url']}")
+                print(f"  tags: {p['tags']}")
+                if p["source"]:
+                    print(f"  source: {p['source']}")
+                if p["file_url"]:
+                    print(f"  file: {p['file_url']}")
+        if not data:
+            print("No matches.")
 
 
-def cmd_download(args: argparse.Namespace) -> int:
-    os.makedirs(args.out_dir, exist_ok=True)
-    posts = _get_json("/post.json", {"tags": f"id:{args.id}", "limit": 1}, timeout=args.timeout)
-    if not posts:
-        print(f"Post id={args.id} not found.", file=sys.stderr)
-        return 1
-    p = posts[0]
-    file_url = p.get("file_url") or ""
-    if file_url.startswith("//"):
-        file_url = "https:" + file_url
-    if not file_url:
-        print(f"Post id={args.id} has no downloadable file_url.", file=sys.stderr)
-        return 1
-
-    ext = _safe_filename(p.get("file_ext") or "mp4")
-    out_path = os.path.join(args.out_dir, f"sakuga_{args.id}.{ext}")
-    if args.delay > 0:
-        time.sleep(args.delay)
-
-    req = urllib.request.Request(file_url, headers={"User-Agent": USER_AGENT})
-    with urllib.request.urlopen(req, timeout=args.timeout) as resp, open(out_path, "wb") as f:
-        while True:
-            chunk = resp.read(65536)
-            if not chunk:
-                break
-            f.write(chunk)
-
-    meta_path = os.path.join(args.out_dir, f"sakuga_{args.id}.json")
-    with open(meta_path, "w", encoding="utf-8") as f:
-        json.dump(
-            {
-                "id": p.get("id"),
-                "tags": p.get("tags", ""),
-                "source": p.get("source", ""),
-                "post_url": f"{BASE_URL}/post/show/{p.get('id')}",
-                "file_url": file_url,
-                "local_file": out_path,
-            },
-            f,
-            ensure_ascii=False,
-            indent=2,
-        )
-    print(f"[OK] Downloaded: {out_path} ({os.path.getsize(out_path)} B)")
-    print(f"[OK] Metadata:   {meta_path}")
-    return 0
+def positive_int(text):
+    n = int(text)
+    if n < 1:
+        raise argparse.ArgumentTypeError("expected a positive integer")
+    return n
 
 
-def build_parser() -> argparse.ArgumentParser:
-    parser = argparse.ArgumentParser(
-        description="Search and download tagged animation reference clips via Sakugabooru public API."
-    )
-    parser.add_argument("--timeout", type=float, default=20.0, help="HTTP request timeout in seconds")
+def build_parser():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--timeout", type=float, default=20, help="HTTP timeout in seconds (default 20)")
     sub = parser.add_subparsers(dest="command", required=True)
-
-    p_search = sub.add_parser("search", help="Search posts by space-separated Sakugabooru tags")
-    p_search.add_argument("--tags", required=True, help='Tags query, e.g. "impact_frames" or "smears effects"')
-    p_search.add_argument("--limit", type=int, default=5, help="Max results (1-40)")
-    p_search.add_argument("--page", type=int, default=1, help="Page number (1-indexed)")
-    p_search.add_argument("--json", action="store_true", help="Print JSON array to stdout")
-    p_search.add_argument("--out", default="", help="Optional path to save JSON results")
-    p_search.set_defaults(func=cmd_search)
-
-    p_tags = sub.add_parser("tags", help="Search exact Sakugabooru tag names")
-    p_tags.add_argument("--name", required=True, help='Partial tag name, e.g. "smear" or "impact"')
-    p_tags.add_argument("--limit", type=int, default=15, help="Max tags (1-50)")
-    p_tags.add_argument("--order", choices=["count", "name", "date"], default="count", help="Sort order")
-    p_tags.add_argument("--json", action="store_true", help="Print JSON array to stdout")
-    p_tags.set_defaults(func=cmd_tags)
-
-    p_dl = sub.add_parser("download", help="Download a specific Sakugabooru post and its tag metadata")
-    p_dl.add_argument("--id", type=int, required=True, help="Sakugabooru post ID")
-    p_dl.add_argument("--out-dir", default="references/sakuga_clips", help="Output directory")
-    p_dl.add_argument("--delay", type=float, default=1.0, help="Polite delay before download (seconds)")
-    p_dl.set_defaults(func=cmd_download)
+    aliases = sub.add_parser("aliases", help="List supported Chinese shorthand offline")
+    tags = sub.add_parser("tags", help="Find tags by name fragment")
+    tags.add_argument("--name", required=True, help="Example: impact")
+    tags.add_argument("--order", choices=["count", "name", "date"], default="count")
+    search = sub.add_parser("search", help="Find posts by space-separated tags or Chinese shorthand")
+    search.add_argument("--tags", required=True, help='Example: "冲击帧 rating:s order:score"')
+    show = sub.add_parser("show", help="Inspect one post without downloading media")
+    dl = sub.add_parser("download", help="Save one media file and its metadata")
+    dl.add_argument("--out-dir", default="references/sakuga_clips")
+    dl.add_argument("--delay", type=float, default=1, help="Seconds to wait before fetching media")
+    dl.add_argument("--force", action="store_true", help="Replace existing media and metadata")
+    for action in (show, dl):
+        action.add_argument("--id", type=positive_int, required=True, help="Post ID")
+    for action, default in ((tags, 15), (search, 5)):
+        action.add_argument("--limit", type=positive_int, default=default, help="Results per page (1-100)")
+        action.add_argument("--page", type=positive_int, default=1)
+    for action in (aliases, tags, search, show):
+        action.add_argument("--json", action="store_true", help="Print JSON to stdout")
+        action.add_argument("--out", help="Write UTF-8 JSON to this file")
+    for action in (tags, search, show, dl):
+        action.add_argument("--timeout", type=float, default=argparse.SUPPRESS, help="HTTP timeout in seconds")
     return parser
 
 
-def main() -> int:
-    args = build_parser().parse_args()
+def main():
+    parser = build_parser()
+    args = parser.parse_args()
+    if not math.isfinite(args.timeout) or args.timeout <= 0:
+        parser.error("--timeout must be a positive finite number")
+    if getattr(args, "limit", 1) > 100:
+        parser.error("--limit must be between 1 and 100")
+    if args.command == "download" and (not math.isfinite(args.delay) or args.delay < 0):
+        parser.error("--delay must be a non-negative finite number")
     try:
-        return args.func(args)
-    except urllib.error.HTTPError as e:
-        print(f"HTTP error {e.code} from Sakugabooru API: {e.reason}", file=sys.stderr)
+        run(args)
+        return 0
+    except urllib.error.HTTPError as exc:
+        hint = " Retry later." if exc.code in (421, 429, 503) else ""
+        print(f"Sakugabooru HTTP {exc.code}: {exc.reason}.{hint}", file=sys.stderr)
         return 2
-    except urllib.error.URLError as e:
-        print(f"Network error accessing Sakugabooru API: {e.reason}", file=sys.stderr)
+    except (urllib.error.URLError, TimeoutError, http.client.HTTPException) as exc:
+        print(f"Sakugabooru network error: {exc}", file=sys.stderr)
         return 3
+    except (OSError, ValueError, KeyError, OverflowError) as exc:
+        print(f"Error: {exc}", file=sys.stderr)
+        return 1
 
 
 if __name__ == "__main__":
+    if hasattr(sys.stdout, "reconfigure"):
+        sys.stdout.reconfigure(encoding="utf-8")
     raise SystemExit(main())
