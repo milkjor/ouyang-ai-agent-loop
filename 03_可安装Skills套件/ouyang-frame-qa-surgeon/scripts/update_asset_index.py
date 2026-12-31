@@ -3,6 +3,8 @@
 import argparse
 import json
 import os
+import math
+import tempfile
 from datetime import datetime
 
 
@@ -10,9 +12,12 @@ def main():
     parser = argparse.ArgumentParser(description="Register or query inspected media assets in top-level asset-index.json")
     parser.add_argument("--index", default="asset-index.json", help="Path to asset-index.json")
     parser.add_argument("--file", help="Asset file path to add/update")
-    parser.add_argument("--tags", default="", help="Comma-separated tags")
-    parser.add_argument("--summary", default="", help="Visual/audio content & rhythm summary")
-    parser.add_argument("--status", default="approved", help="approved | previs | archived")
+    parser.add_argument("--tags", help="Comma-separated tags")
+    parser.add_argument("--summary", help="Visual/audio content and rhythm summary")
+    parser.add_argument("--status", choices=("approved", "previs", "archived"), help="New entries default to previs")
+    parser.add_argument("--usable", nargs=2, type=float, action="append", metavar=("IN", "OUT"),
+                        help="Usable source interval in seconds, end exclusive. Repeat to replace the interval list.")
+    parser.add_argument("--issue", help="Time and defect to check before editing")
     parser.add_argument("--search", default="", help="Keyword to search existing index")
     args = parser.parse_args()
 
@@ -33,21 +38,32 @@ def main():
         return
 
     rel_or_abs = args.file
-    tag_list = [t.strip() for t in args.tags.split(",") if t.strip()]
-    entry = {
-        "file": rel_or_abs,
-        "status": args.status,
-        "tags": tag_list,
-        "summary": args.summary,
-        "updated_at": datetime.now().isoformat(),
-    }
+    assets = db.setdefault("assets", [])
+    entry = next((a for a in assets if a.get("file") == rel_or_abs), None)
+    if entry is None:
+        entry = {"file": rel_or_abs, "status": "previs", "tags": [], "summary": ""}
+        assets.append(entry)
+    if args.usable is not None:
+        for start, end in args.usable:
+            if not (0 <= start < end and math.isfinite(end)):
+                parser.error("--usable needs finite seconds with 0 <= IN < OUT")
+        entry["usable_seconds"] = sorted(args.usable)
+    if args.tags is not None:
+        entry["tags"] = [t.strip() for t in args.tags.split(",") if t.strip()]
+    for field in ("summary", "status", "issue"):
+        value = getattr(args, field)
+        if value is not None:
+            entry[field] = value
+    entry["updated_at"] = datetime.now().isoformat()
 
-    assets = [a for a in db.get("assets", []) if a.get("file") != rel_or_abs]
-    assets.append(entry)
-    db["assets"] = assets
+    parent = os.path.dirname(os.path.abspath(args.index))
+    os.makedirs(parent, exist_ok=True)
+    with tempfile.TemporaryDirectory(dir=parent) as tmp:
+        staging = os.path.join(tmp, "index.json")
+        with open(staging, "w", encoding="utf-8") as f:
+            json.dump(db, f, ensure_ascii=False, indent=2)
+        os.replace(staging, args.index)
 
-    with open(args.index, "w", encoding="utf-8") as f:
-        json.dump(db, f, ensure_ascii=False, indent=2)
     print(f"[OK] Indexed asset '{rel_or_abs}' (total={len(assets)}) in {os.path.abspath(args.index)}")
 
 

@@ -132,12 +132,12 @@
 <div class="layout">
   <aside>
     <div class="brand">Ouyang AI Agent Loop</div>
-    <div class="brand-sub">模块化影视工作流 · 使用手册 v1.0</div>
+    <div class="brand-sub">模块化影视工作流 · 使用手册 v1.1</div>
     <nav>
       <div class="nav-group">快速导航</div>
       <a href="#overview">全景总览与架构</a>
       <a href="#install">3 分钟安装部署</a>
-      <a href="#scenarios">8 大使用场景与一键话术</a>
+      <a href="#scenarios">9 大使用场景与一键话术</a>
       <a href="#recipes">4 套组合工作流配方</a>
       <a href="#scripts">6 个 Python 自动化脚本</a>
       <a href="#pitfalls">高频避坑红线</a>
@@ -148,18 +148,18 @@
   <main>
     <div class="hero" id="overview">
       <h1>Ouyang AI Agent Loop 使用场景与实操手册</h1>
-      <p>基于实证工作流沉淀（已增量同步至 <code>2026/12/31 凌晨增量</code>，涵盖 <b>M7 反重力/Gemini 5 层反惯性纠偏器（对话 ID 跨模型审校法）</b>、<b>Sakugabooru API-first CLI</b>、<b>eyecannndy.com</b> 与 <b>GPT+ChatCut 自动剪辑补 B-roll</b>）→ 封装为 <b>7 套可即插即用的模块化 Skills + 6 个 Python 自动化脚本</b>。</p>
+      <p><b>v1.1 · 2026/12/31 晚间更新</b>　从感觉找创作者和拍法，按定稿做局部修订。独立多图分别绑定，先试接已有片段，再决定补拍。</p>
       <div class="stats">
         <div class="stat"><div class="num">7 套 Skills</div><div class="lbl">Router + M1~M7（含反惯性纠偏器）</div></div>
         <div class="stat"><div class="num">5 层纠偏</div><div class="lbl">对话 ID 审校 / 外部变量 / 术语 / 契约 / 400K</div></div>
-        <div class="stat"><div class="num">1,000+ 视频</div><div class="lbl">提示词视频库 + 300+ 教科书语义库</div></div>
+        <div class="stat"><div class="num">4 个示例</div><div class="lbl">换参考 / 保定稿 / 分多图 / 补动作</div></div>
         <div class="stat"><div class="num">6 个脚本</div><div class="lbl">初始化 / 打标 / 动画API / 四宫格 / 律表 / 索引</div></div>
       </div>
     </div>
 
     <section id="install">
       <h2>一、3 分钟安装与环境准备 <span class="badge green">开箱即用</span></h2>
-      <p style="color:var(--muted);font-size:14px;">解压公开精简套件包 <code>Ouyang_AI_Agent_Loop_Skills_Kit_v1.0.zip</code> 后，运行根目录安装脚本即可自动部署到 <code>~/.agents/skills/</code>（Antigravity / Claude Code / Codex 通用，支持安全幂等重装）：</p>
+      <p style="color:var(--muted);font-size:14px;">解压公开精简套件包 <code>Ouyang_AI_Agent_Loop_Skills_Kit_v1.1.zip</code> 后，运行根目录安装脚本即可自动部署到 <code>~/.agents/skills/</code>（Antigravity / Claude Code / Codex 通用，支持安全幂等重装）：</p>
       <div class="code-box">powershell -ExecutionPolicy Bypass -File .\install_skills.ps1<button class="copy-btn" onclick="copyCode(this)">复制</button></div>
       <p style="color:var(--muted);font-size:13.5px;margin-top:12px;">如需运行图片四宫格与视频抽帧律表脚本，确保安装 Pillow 与 FFmpeg：</p>
       <div class="code-box">pip install pillow<button class="copy-btn" onclick="copyCode(this)">复制</button></div>
@@ -175,22 +175,22 @@
         </div>
         <div class="loop-node">
           <h3>M1 · 外部拉片反惯性库</h3>
-          <p><code>ouyang-taste-radar</code><br/>只抓带提示词样片与评论区种子，生成本地 HTML 打标台。</p>
+          <p><code>ouyang-taste-radar</code><br/>查主创制作资料和作画片段，按不同拍法给候选。复现 AI 配方时筛带提示词的样片。</p>
           <div class="io"><b>输出：</b>更新 <code>aesthetic-preferences.md</code> & <code>story-seeds.md</code></div>
         </div>
         <div class="loop-node">
           <h3>M2 · 风格板与空间预演</h3>
-          <p><code>ouyang-styleboard-previs</code><br/>Pinterest 15图建 MJ <code>--p</code> 板、色块洗图、单图四宫格与 Three.js 调度。</p>
-          <div class="io"><b>输出：</b><code>--p</code> 码 + 1920×1080 四宫格首帧 + 俯视调度图</div>
+          <p><code>ouyang-styleboard-previs</code><br/>按入口选择独立多图或单首帧，分别标出身份、质感和场景职责。</p>
+          <div class="io"><b>输出</b>　参考图分工和空间调度图，单首帧才考虑四宫格</div>
         </div>
         <div class="loop-node">
-          <h3>M3 · 故事流导演与 4s 试拍</h3>
-          <p><code>ouyang-story-director</code><br/>“道法器”+四段松紧故事流+帧级声画统筹，先跑 4 秒最难片段止损。</p>
-          <div class="io"><b>门禁：</b>4s 试拍对位通过 → 放行 45s 正片直出</div>
+          <h3>M3 · 故事流导演与分级试拍</h3>
+          <p><code>ouyang-story-director</code><br/>沿用定稿。先看已有片段，按尚未验证的动作规划小样。</p>
+          <div class="io"><b>试拍</b>　按风险验证动作和画风，再决定是否分段</div>
         </div>
         <div class="loop-node">
           <h3>M4 & M5 · 律表精修与代码成片</h3>
-          <p><code>ouyang-frame-qa-surgeon</code><br/>1fps 粗检图 / 12fps 动画律表 + <code>/grill-me</code> + 外科手术局部改词。</p>
+          <p><code>ouyang-frame-qa-surgeon</code><br/>标记可用区间，粗剪后优先调切点和复用，列出仍缺的关键动作。</p>
           <div class="io"><b>输出：</b><code>asset-index.json</code> 顶层索引 + HyperFrames/ChatCut 成片</div>
         </div>
         <div class="loop-node">
@@ -229,7 +229,7 @@
         </div>
         <div class="recipe">
           <h3>配方 B · 院线级 2D 连续番剧 / 打斗大片</h3>
-          <div class="chain">Router 初始化 → M2（MJ 15图 --p 风格板 + 四宫格资产） → M3（一拍一/冲击帧/撮影接尾帧续写） → M4/M5（12fps 律表 + ChatCut/剪映 MCP 成片）</div>
+          <div class="chain">Router 初始化 → M2（独立多图职责 + 场景方位） → M3（一拍一/冲击帧/撮影接尾帧续写） → M4/M5（12fps 律表 + ChatCut/剪映 MCP 成片）</div>
           <p style="font-size:13px;color:var(--muted);margin:0;">适合高预算质感打戏、多集连贯漫剧与商业短片交付。</p>
         </div>
         <div class="recipe">
@@ -280,9 +280,10 @@ python build_frame_grid.py --video sample.mp4 --fps 12 --start 8.0 --duration 2.
         </div>
         <div class="card">
           <h3>6. 顶层素材索引登记与跨项目检索</h3>
-          <p>已读素材必留档，后续剪辑与复刻秒级命中，告别翻文件夹找素材。</p>
-          <div class="code-box">python update_asset_index.py --index asset-index.json --file "renders/shot01.mp4" --tags "打斗,冲击帧" --summary "9.2s黑白冲击帧"
-python update_asset_index.py --index asset-index.json --search "冲击帧"<button class="copy-btn" onclick="copyCode(this)">复制</button></div>
+          <p>按源片秒数记录可用区间，含入点、不含出点。新路径默认 previs，通过验收后显式标记 approved。</p>
+          <div class="code-box">$indexer = "$HOME/.agents/skills/ouyang-frame-qa-surgeon/scripts/update_asset_index.py"
+python $indexer --file renders/take02.mp4 --tags "开门,手部" --usable 0.5 2.2 --usable 3 4.5 --issue "中间手指穿模"
+python $indexer --search "开门"<button class="copy-btn" onclick="copyCode(this)">复制</button></div>
         </div>
       </div>
     </section>
@@ -293,9 +294,9 @@ python update_asset_index.py --index asset-index.json --search "冲击帧"<butto
       <div class="callout"><b>红线 2 · 模型分工纠偏：严禁让 GPT-6.3 Astra 写剧情、分镜或精简创作型 Skill（2026/12/27）：</b>Astra 过度压缩会把布光/景深/前中后景压成几个字吞掉知识，它<b>只适合工程 CLI 与执行既有 Skill</b>；创作、镜头语言与创作型 Skill 首选 <b>Gemini Carbon (High)</b>，日常均衡可选 <b>Gemini Neon (xHigh/High)</b>（显式指定场景防默认“雨夜”）。</div>
       <div class="callout"><b>红线 3 · 双轨分流 + 400K 红线 + 单主创作文档：</b>核心创作必须在<b>单个主对话</b>围绕<b>一份核心创作文档（故事圣经）</b>推进（防无上下文子代理产生“AI 味”），批量工程/检索走 Swarm；上下文控制在 <b>400K 以内</b>，阶段收口主动压缩。</div>
       <div class="callout"><b>红线 4 · 改 Skill 前必备份 + AB 双会话防炸库：</b>严禁贪重置在超长会话中原地反复覆盖修改核心 Skill（实测易改炸！）；改前必做 Git/快照备份，复制会话 A ID 到干净会话 B 跑 <code>/learn</code> 并通过<b>无记忆干净子代理 One-Shot 盲测</b>。</div>
-      <div class="callout"><b>红线 5 · 升级「3 + 1」+ <code>Skill + CLI + 权威语义数据库</code>：</b>把 300+ 本访谈/教材沉淀进语义库，<code>AGENTS.md</code> 第一条铁律要求<b>必须使用精确专业术语</b>激活模型参数；个人“导演风格”文档完全独立，AI 进场先读。</div>
-      <div class="callout"><b>红线 6 · 4–5s 探针优先 / 即梦多参兜底 / 禁乱叠 <code>--p</code>（2026/12/30 晚间）：</b><b>4–5s 探针稳定度显著优于 45s 直出</b>；同提示词下 <b>15s 正常而 45s 易发糊</b>，先做 <b>15s vs 45s 对照实验</b>并切回短段拼接；即梦「多参」仍可能锚定首帧（保留四宫格兜底）；不同平台端在可生成性与水印上存在差异；避免无意义叠加多个 <code>--p</code> 码稀释风格权重。</div>
-      <div class="callout"><b>红线 7 · 禁止“夸夸” + API-first CLI + 自动剪辑补 B-roll：</b>评审与创作前先读 <code>references/aesthetic-preferences.md</code> 并要求客观挑错。有免费 API 的站点直接封装轻量 CLI 按需调用（勿盲目全量爬库）。自动剪辑方面 <b>GPT+工具既快又稳，ChatCut 最好用</b>，成片后须预留「补过渡/填充素材（B-roll）」闭环。</div>
+      <div class="callout"><b>规则 5 · 查拍法</b>　从关键场次查创作者与一手制作资料，用可见动作核对意图，定下方向再查术语。上一批被否决后换表现手法，排除已看帖子。</div>
+      <div class="callout"><b>规则 6 · 看输入和已有证据</b>　核实入口后优先保留独立多图。已有长段先试剪，新动作可先试约 4 秒。画面发糊时检查源片、代理与导出设置。</div>
+      <div class="callout"><b>规则 7 · 守住定稿</b>　对照确认版和本轮要求，恢复未获授权的改动。粗剪有缺口时先试备选素材，只补缺失信息。</div>
     </section>
 
     <section id="sources">
@@ -317,7 +318,7 @@ const SCENARIOS = [
     desc:"自动建好 Git、AGENTS.md（内嵌“遇事不决学名作”与“科班术语随堂标注”）、独立审美页与素材索引。",
     cmd:"调用 ouyang-ai-film-router，在 D:\\MyFilm\\Demo01 初始化一个东方暗黑神话短片项目，生成标准目录、AGENTS.md 和独立审美偏好页。" },
   { cat:"prep", badge:"M1 · Taste Radar", title:"场景 2 · 打破大模型创意惯性（影史对标迁移五步法）",
-    desc:"拉片引入外部变量 → 聊完创意追问「影史上有没有类似形式的片」→ 人工看参考选形式 → 迁移套入自身创意 → 注入独立导演风格文档。",
+    desc:"从用户描述的感觉出发，查主创与一手资料，再将选定拍法迁移到本片。",
     cmd:"调用 ouyang-taste-radar，结合外部拉片打标台与我刚聊的创意，先帮我找影史上类似表现形式的经典参考片；我确认形式后，再把它迁移到我们的创意里，并先读取我的独立导演风格文档 aesthetic-preferences.md。" },
   { cat:"asset", badge:"M2 · Styleboard", title:"场景 3 · 快速建立 Midjourney 专属 --p 风格板",
     desc:"借 Pinterest 高赞图筛 ~15 张建主板（细节不够再挂特写副板）；定板后删掉冗余画风词防冲突，必要时用 Image 2.6 抽色块洗图。",
@@ -326,20 +327,20 @@ const SCENARIOS = [
     desc:"针对仅支持单首帧的视频模型，拼入“三视图+场景+道具+配角”；多人复杂站位先用 Three.js 代码算俯视调度图锁死透视。",
     cmd:"调用 ouyang-styleboard-previs，运行 pack_quad_asset_sheet.py 把这四张图拼成 16:9 四宫格首帧；并帮我写一个 Three.js 单页俯视调度图确认四人站位。" },
   { cat:"video", badge:"M3 · Director", title:"场景 5 · 写 45 秒松紧高密度故事流提示词 + 4s 试拍",
-    desc:"读取独立审美页与 6 篇 SOTA 标杆范本，按“概要+守恒锚点+帧级声画统筹+松紧故事”成稿，并强制输出 4 秒最难片段低成本试拍切片。",
+    desc:"按最近确认稿和项目审美页写四段式提示词，检查可复用片段，必要时规划最难动作的低成本小样。",
     cmd:"调用 ouyang-story-director，读取 aesthetic-preferences.md，写一段 45 秒 2D 剧场版双人超能打斗提示词（含一拍一/黑白冲击帧/后期撮影与帧级停乐炸乐），并单独抽出最难的 4 秒给我做 480P 试拍。" },
   { cat:"qa", badge:"M4 · Frame QA", title:"场景 6 · 抽帧律表视觉自检 + 外科手术局部修改",
     desc:"1fps 通看拉片 / 全片粗检，0.3s 或 12fps 动画律表精查打斗与台词；用 /grill-me 对齐需求后仅做外科手术局部改词，严禁全文重写。",
     cmd:"调用 ouyang-frame-qa-surgeon，对 preview.mp4 生成 1fps 全片总览图、关键段 0.3s（--fps 3.33）及 8s~10.5s 的 12fps 动画律表自检并核验台词；先用大白话复述我的修改目标，再开启 /grill-me 做外科手术式局部修改。" },
   { cat:"qa", badge:"M5 · Code Post", title:"场景 7 · 顶层素材索引归档与零手动代码成片",
-    desc:"通过质检的片段全部写入 asset-index.json，随后联动 HyperFrames / Remotion 动效或 ChatCut / 剪映 / 达芬奇 MCP 自动剪辑出片。",
-    cmd:"调用 ouyang-frame-qa-surgeon，将这批通过质检的视频登记到 asset-index.json，并按 HyperFrames / ChatCut MCP 流程自动编排时间线、配乐与字幕出片。" },
+    desc:"登记源片可用时间，试接动作与反应，检查声音和道具连续性，再评估定向补拍。",
+    cmd:"调用 ouyang-frame-qa-surgeon，先找备选条并试接。只给我粗剪时间、缺什么、可复用区间和最小补拍方案，先不生成。" },
   { cat:"meta", badge:"M6 · Evolver", title:"场景 8 · AB 双会话 /learn 沉淀与干净子代理盲测",
     desc:"改前先 Git 备份！工作会话 A 踩坑后绝不原地覆盖规则；复制对话 ID 到干净会话 B（创作型 Skill 用 Carbon High，工程 CLI 用 Astra）跑 /learn 重构，再派零上下文子代理 One-Shot 验收。",
     cmd:"调用 ouyang-skill-evolver，先确认已完成 Git 备份，再读取工作会话 ID <粘贴会话A的ID> 执行 /learn 复盘，更新 Skill 或审美偏好页并派干净子代理做 One-Shot 回归盲测。" },
   { cat:"prep", badge:"M7 · Anti-Inertia ★", title:"场景 9 · 解决反重力 / Gemini 创作惯性（对话 ID 跨模型审校法）",
-    desc:"即使写了《故事圣经》，单会话里的 Gemini 仍可能滑回雨夜/泛词套路。把 Antigravity 对话 ID 交给外部审查模型（如 GPT）交叉复盘挑刺，输出完整纠偏指导文档后回喂 Gemini。",
-    cmd:"调用 ouyang-anti-inertia-breaker，按「5 层反惯性方案」和模板 1 把这个 Antigravity 对话 ID <粘贴对话ID> 交给 GPT 读取并交叉复盘挑刺（严禁夸夸），输出完整纠偏指导文档供我回喂给 Gemini。" }
+    desc:"用可读对话或确认稿对照实际改动，定位未经要求的变化。仅在需要新拍法时补外部参考。",
+    cmd:"调用 ouyang-anti-inertia-breaker，对照定稿、我的修改要求和最新稿。若对话不可读就注明轮次未知，只恢复越界改动，列出复核点。" }
 ];
 
 const SOURCES = [
