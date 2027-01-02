@@ -1,10 +1,20 @@
 > 🌐 **在线交互版使用手册（GitHub Pages）**：https://milkjor.github.io/ouyang-ai-agent-loop/
-> 📦 **一键下载整合包**：[Ouyang_AI_Agent_Loop_Skills_Kit_v1.1.zip](./Ouyang_AI_Agent_Loop_Skills_Kit_v1.1.zip)
+> 📦 **一键下载整合包**：[Ouyang_AI_Agent_Loop_Skills_Kit_v1.2.zip](./Ouyang_AI_Agent_Loop_Skills_Kit_v1.2.zip)
 
-# Ouyang AI Agent Loop 套件：使用场景与实操方法手册（v1.1）
+# Ouyang AI Agent Loop 套件：使用场景与实操方法手册（v1.2）
 
 > **适用环境**：Google Antigravity (AGY) / Claude Code / Codex / Cursor 等支持 `.agents/skills/` 规范的 AI Agent 工作台。
-**2026/12/31 晚间更新 · v1.1**　保留七个模块和六个脚本。新增[四个决策示例](./03_可安装Skills套件/ouyang-ai-film-router/references/decision-examples.md)。用下面的说法就能开始。
+## 2027/01/02 · v1.2
+
+| 遇到的问题 | 先做什么 |
+| --- | --- |
+| 两位创作者对剧情揭示时机意见不同 | M7 先问观众在这一刻该知道什么。审阅者说明误读风险和代价，主创将选定方案写回同一份稿子。 |
+| 风格候选看起来都一样 | M2 换时间段或画风来源，固定同一主体比较线条和暗部。确认跨镜需要再建板。 |
+| 拍一个背影需要三视图吗 | M2 先看背部细节是否负责交代剧情。普通过场可沿用正面设定，关键纹样或左右配件才按需补角度。 |
+| 提示词越改越长，画面仍旧平 | M3 把反复纠错改成可见的动作与机位，核对必要开关。需要纵深时写清遮挡、焦点和明暗关系。 |
+| 打斗超分后刀刃有重影 | M4/M5 对照同一时刻的源片、超分版和导出片，定位发生在哪一步，再评估备选条或局部重做。 |
+
+[上一版的四个决策示例](./03_可安装Skills套件/ouyang-ai-film-router/references/decision-examples.md) 仍可用于以下场景。
 
 | 你的需求 | 这次会得到什么 |
 | --- | --- |
@@ -21,7 +31,7 @@
 ## 一、快速上手：3 分钟完成首次接入
 
 ### 1. 解压与安装（如迁移到新电脑或分享给团队）
-解压 `Ouyang_AI_Agent_Loop_Skills_Kit_v1.1.zip` 后，右键使用 PowerShell 运行根目录下的 `install_skills.ps1`，即可将 7 个 Skill 自动安装到当前用户的 `~/.agents/skills/` 目录（支持安全幂等重装）：
+解压 `Ouyang_AI_Agent_Loop_Skills_Kit_v1.2.zip` 后，右键使用 PowerShell 运行根目录下的 `install_skills.ps1`，即可将 7 个 Skill 自动安装到当前用户的 `~/.agents/skills/` 目录（支持安全幂等重装）：
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File .\install_skills.ps1

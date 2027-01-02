@@ -132,7 +132,7 @@
 <div class="layout">
   <aside>
     <div class="brand">Ouyang AI Agent Loop</div>
-    <div class="brand-sub">模块化影视工作流 · 使用手册 v1.1</div>
+    <div class="brand-sub">模块化影视工作流 · 使用手册 v1.2</div>
     <nav>
       <div class="nav-group">快速导航</div>
       <a href="#overview">全景总览与架构</a>
@@ -148,7 +148,7 @@
   <main>
     <div class="hero" id="overview">
       <h1>Ouyang AI Agent Loop 使用场景与实操手册</h1>
-      <p><b>v1.1 · 2026/12/31 晚间更新</b>　从感觉找创作者和拍法，按定稿做局部修订。独立多图分别绑定，先试接已有片段，再决定补拍。</p>
+      <p><b>v1.2 · 2027/01/02</b>　先比较拍法再建风格板，按背影承担的信息决定是否补图。改稿后核对动作、空间与声音，高速镜头按版本对照清晰度。</p>
       <div class="stats">
         <div class="stat"><div class="num">7 套 Skills</div><div class="lbl">Router + M1~M7（含反惯性纠偏器）</div></div>
         <div class="stat"><div class="num">5 层纠偏</div><div class="lbl">对话 ID 审校 / 外部变量 / 术语 / 契约 / 400K</div></div>
@@ -159,7 +159,7 @@
 
     <section id="install">
       <h2>一、3 分钟安装与环境准备 <span class="badge green">开箱即用</span></h2>
-      <p style="color:var(--muted);font-size:14px;">解压公开精简套件包 <code>Ouyang_AI_Agent_Loop_Skills_Kit_v1.1.zip</code> 后，运行根目录安装脚本即可自动部署到 <code>~/.agents/skills/</code>（Antigravity / Claude Code / Codex 通用，支持安全幂等重装）：</p>
+      <p style="color:var(--muted);font-size:14px;">解压公开精简套件包 <code>Ouyang_AI_Agent_Loop_Skills_Kit_v1.2.zip</code> 后，运行根目录安装脚本即可自动部署到 <code>~/.agents/skills/</code>（Antigravity / Claude Code / Codex 通用，支持安全幂等重装）：</p>
       <div class="code-box">powershell -ExecutionPolicy Bypass -File .\install_skills.ps1<button class="copy-btn" onclick="copyCode(this)">复制</button></div>
       <p style="color:var(--muted);font-size:13.5px;margin-top:12px;">如需运行图片四宫格与视频抽帧律表脚本，确保安装 Pillow 与 FFmpeg：</p>
       <div class="code-box">pip install pillow<button class="copy-btn" onclick="copyCode(this)">复制</button></div>
@@ -296,6 +296,7 @@ python $indexer --search "开门"<button class="copy-btn" onclick="copyCode(this
       <div class="callout"><b>红线 4 · 改 Skill 前必备份 + AB 双会话防炸库：</b>严禁贪重置在超长会话中原地反复覆盖修改核心 Skill（实测易改炸！）；改前必做 Git/快照备份，复制会话 A ID 到干净会话 B 跑 <code>/learn</code> 并通过<b>无记忆干净子代理 One-Shot 盲测</b>。</div>
       <div class="callout"><b>规则 5 · 查拍法</b>　从关键场次查创作者与一手制作资料，用可见动作核对意图，定下方向再查术语。上一批被否决后换表现手法，排除已看帖子。</div>
       <div class="callout"><b>规则 6 · 看输入和已有证据</b>　核实入口后优先保留独立多图。已有长段先试剪，新动作可先试约 4 秒。画面发糊时检查源片、代理与导出设置。</div>
+      <div class="callout"><b>改稿与复查</b>　把纠错意见改写成看得见的动作，保留明确要求的字幕和声音开关。高速动作先比对原片、超分版与导出片，区分拍摄与后期缺陷。</div>
       <div class="callout"><b>规则 7 · 守住定稿</b>　对照确认版和本轮要求，恢复未获授权的改动。粗剪有缺口时先试备选素材，只补缺失信息。</div>
     </section>
 
@@ -321,8 +322,8 @@ const SCENARIOS = [
     desc:"从用户描述的感觉出发，查主创与一手资料，再将选定拍法迁移到本片。",
     cmd:"调用 ouyang-taste-radar，结合外部拉片打标台与我刚聊的创意，先帮我找影史上类似表现形式的经典参考片；我确认形式后，再把它迁移到我们的创意里，并先读取我的独立导演风格文档 aesthetic-preferences.md。" },
   { cat:"asset", badge:"M2 · Styleboard", title:"场景 3 · 快速建立 Midjourney 专属 --p 风格板",
-    desc:"借 Pinterest 高赞图筛 ~15 张建主板（细节不够再挂特写副板）；定板后删掉冗余画风词防冲突，必要时用 Image 2.6 抽色块洗图。",
-    cmd:"调用 ouyang-styleboard-previs，根据这 2 张参考图去 Pinterest 搜 50 张高赞同类图做选图页，帮我精选 15 张建 MJ --p 主板，并给出精简后的主体生图提示词。" },
+    desc:"对照不同日期和来源的画风，比较轮廓、光影与色彩。只需一镜时先试最小方案，需要跨镜复用再建板。",
+    cmd:"调用 ouyang-styleboard-previs，根据这两张图给我两组风格选择，固定主体和动作，比较线条和暗部。先只给方案，暂不建板。" },
   { cat:"asset", badge:"M2 · Previs", title:"场景 4 · 单图四宫格资产打包 & Three.js 空间调度",
     desc:"针对仅支持单首帧的视频模型，拼入“三视图+场景+道具+配角”；多人复杂站位先用 Three.js 代码算俯视调度图锁死透视。",
     cmd:"调用 ouyang-styleboard-previs，运行 pack_quad_asset_sheet.py 把这四张图拼成 16:9 四宫格首帧；并帮我写一个 Three.js 单页俯视调度图确认四人站位。" },
